@@ -86,8 +86,11 @@ browser.missing <- c(
   "}",
   "gg_miss_case <- function(df) {",
   "  s <- cata_missing(df, 'record')",
+  "  step <- max(1, ceiling(max(s$missing) / 5))",
   "  ggplot2::ggplot(s, ggplot2::aes(x = row, y = missing)) +",
   "    ggplot2::geom_col(fill = '#0072B2', width = 0.8) +",
+  "    ggplot2::scale_y_continuous(breaks = scales::breaks_width(step),",
+  "      labels = scales::label_number(accuracy = 1)) +",
   "    ggplot2::labs(x = cata_label('Row'), y = cata_label('Missing values')) +",
   "    ggplot2::theme_minimal()",
   "}"
