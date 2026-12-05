@@ -1710,7 +1710,7 @@ Classic app	经典版
 Workshop app	扩展培训版
 User guide	使用指南
 kNN imputation is available in the R app.	kNN 插补可在本地 R 版中使用。
-I am also a cat person.	我也是个爱猫的人。
+I am also a cat person.	我是个爱猫的人。
 Imagine opening a cat café. Some cats enjoy meeting guests and others prefer a quiet corner. Could age, size, weight or neuter status help us understand their personalities?	想象你开了一家猫咖。有的猫喜欢迎接客人，有的更喜欢安静的角落。年龄、体型、体重或绝育状态能帮助我们了解它们的性格吗？
 Case 1 records the cats’ measurements. Case 2 records their personalities. Start in Import, inspect both tables, then join them by ID.	示例 1 记录身体特征，示例 2 记录性格。从“导入”开始，检查两张表，再按 ID 合并。
 Check the original records for Case 1	核对示例 1 的原始记录
