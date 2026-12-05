@@ -15,17 +15,6 @@ dir_create(site.dir)
 options(timeout = max(600, getOption("timeout")))
 shinylive::assets_ensure(assets.version)
 
-# A locally installed GitHub development copy has no matching Wasm release.
-# Use a CRAN copy in an isolated build library; leave the user's library alone.
-build.library <- file.path(output.dir, "build-library")
-dir_create(build.library)
-.libPaths(c(normalizePath(build.library), .libPaths()))
-if (requireNamespace("DSIR", quietly = TRUE) &&
-    identical(utils::packageDescription("DSIR")$RemoteType, "github")) {
-  install.packages("DSIR", lib = build.library, repos = "https://cloud.r-project.org",
-    dependencies = FALSE)
-}
-
 replace_required <- function(text, before, after) {
   if (!grepl(before, text, fixed = TRUE)) stop("Expected source text was not found: ", before)
   gsub(before, after, text, fixed = TRUE)
@@ -115,6 +104,7 @@ for (file in dir_ls(file.path(app.dir, "R"), glob = "*.R")) {
     text <- replace_required(text,
       'requireNamespace("cataScience", quietly = TRUE) &&\n      "cata_read" %in% getNamespaceExports("cataScience")',
       'exists("cata_read", mode = "function")')
+    text <- replace_required(text, 'requireNamespace("cataScience", quietly = TRUE)', 'FALSE')
   }
   if (basename(file) == "mod-cleaning.R") {
     # VIM imports xgboost, whose shared-memory Wasm binary cannot load in
