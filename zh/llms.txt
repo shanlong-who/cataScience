@@ -87,7 +87,7 @@ joined$audit
   `install.packages("VIM")` 后可启用。缺失模式图使用
   [`mice::md.pattern()`](https://amices.org/mice/reference/md.pattern.html)。
 - **rio**：已移除。Excel 文件使用 readxl，CSV 使用 readr。
-- **naniar、skimr**：保留，用于课堂的缺失值演示和简洁的数据概况。
+- **naniar** 用于本地 R 版的缺失值演示。
 - **DSIR**：可选。安装后可以使用 `style = "dsi"`；应用也提供内置主题。
 
 本地包安装完成后，内置课程和数据练习可离线运行。需要与外部 AI

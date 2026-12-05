@@ -1,6 +1,18 @@
 # Changelog
 
+## cataScience (development version)
+
+- Start with the cat café example in one click. The classroom fills
+  empty dataset slots and preserves tables you already loaded.
+- Inspect column profiles, IQR screening flags and join audits. Copy R
+  code from the cleaning and merge pages, and use chart code examples to
+  practise in R.
+- Open the AI lessons from the home page and switch between lesson
+  material and practice inside the cleaning pages.
+
 ## cataScience 3.0.0
+
+CRAN release: 2026-11-23
 
 - Verify individual cells against source records in Missing data or
   Outliers. Original values and the source correction history are

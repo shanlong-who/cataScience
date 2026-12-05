@@ -96,8 +96,7 @@ does not delete or replace it.
   Missingness patterns use
   [`mice::md.pattern()`](https://amices.org/mice/reference/md.pattern.html).
 - **rio** is removed. Excel uses readxl; CSV uses readr.
-- **naniar** and **skimr** remain required for missingness
-  demonstrations and compact data summaries in the original app.
+- **naniar** supports missingness demonstrations in the local R app.
 - **DSIR** is optional. Install it to choose `style = "dsi"` in
   [`cata_plot()`](https://shanlong-who.github.io/cataScience/reference/cata_plot.md).
   The app also has a built-in theme.

@@ -44,6 +44,6 @@ demo$comparison
 #> 1 Complete synthetic data        0.108  0.0971 0.119      120
 #> 2 Complete cases                 0.104  0.0912 0.116       84
 #> 3 Single mean imputation         0.0750 0.0629 0.0872     120
-#> 4 Multiple imputation (pooled)   0.102  0.0853 0.118      120
+#> 4 Multiple imputation (pooled)   0.104  0.0929 0.115      120
 # }
 ```

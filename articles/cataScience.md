@@ -167,7 +167,7 @@ assistant.
 ``` r
 
 packageVersion("cataScience")
-#> [1] '3.0.0'
+#> [1] '3.0.0.9000'
 ```
 
 Report problems at the [cataScience issue
