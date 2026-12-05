@@ -128,6 +128,11 @@ bootstrap <- c(
 )
 app <- readLines("inst/app/app.R", encoding = "UTF-8")
 extra <- c(
+  '# Load Plotly with the initial UI so simultaneous widgets can render safely.',
+  'plotly.widget <- plotly::plot_ly(x = 0, y = 0, type = "scatter", mode = "markers")',
+  'plotly.deps <- htmltools::findDependencies(htmltools::as.tags(plotly.widget))',
+  'ui <- htmltools::attachDependencies(ui, Filter(function(dep) dep$name == "plotly-main",',
+  '  plotly.deps), append = TRUE)',
   'ui <- htmltools::tagAppendChild(ui, shiny::tags$footer(class = "browser-edition",',
   sprintf('  shiny::tags$small("cataScience %s | ", shiny::tags$span("Runs in your browser"), " | "),', version),
   '  shiny::tags$a("User guide", id = "cata-browser-guide", href = "https://shanlong-who.github.io/cataScience/",',
