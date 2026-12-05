@@ -206,7 +206,19 @@ df0_count <- reactive({
   counts
 })
 
-pie_title <- reactive(paste0(title_lab(), "\n", subtitle_lab()))
+pie_title <- reactive({
+  t1 <- trimws(title_lab() %||% "")
+  t2 <- trimws(subtitle_lab() %||% "")
+  if (nzchar(t1) && nzchar(t2)) {
+    paste0(t1, "<br><sup>", t2, "</sup>")
+  } else if (nzchar(t1)) {
+    t1
+  } else if (nzchar(t2)) {
+    paste0("<sup>", t2, "</sup>")
+  } else {
+    NULL
+  }
+})
 
 p_pie <- reactive({
   req(df0_count())
@@ -349,3 +361,98 @@ output$classroom_html <- downloadHandler(
     write_classroom_report(file, req(report_plot()), input$chart_finding, input$chart_limitation,
       dataset, cata_session_language())
   })
+
+output$vis_code <- renderText({
+  tab <- input$chart_tab %||% "Background"
+  if (is.null(df0()) || identical(tab, "Background")) {
+    return("library(ggplot2)\n\n# Load a dataset and choose a chart tab to see the ggplot2 code.")
+  }
+  sym_col <- function(col) {
+    if (identical(make.names(col), col) && !identical(col, ".data")) {
+      col
+    } else {
+      sprintf(".data[[%s]]", encodeString(col, quote = '"'))
+    }
+  }
+  add_extras <- function(lines, facet_val = NULL) {
+    if (!is.null(facet_val) && facet_val != "__none__" && nzchar(facet_val)) {
+      lines <- c(lines, sprintf("  facet_wrap(~ %s) +", sym_col(facet_val)))
+    }
+    if (isTRUE(input$flip) && !identical(tab, "pie")) {
+      lines <- c(lines, "  coord_flip() +")
+    }
+    t1 <- trimws(title_lab() %||% "")
+    t2 <- trimws(subtitle_lab() %||% "")
+    if (nzchar(t1) || nzchar(t2)) {
+      lab_parts <- c(
+        if (nzchar(t1)) sprintf('title = %s', encodeString(t1, quote = '"')),
+        if (nzchar(t2)) sprintf('subtitle = %s', encodeString(t2, quote = '"'))
+      )
+      lines <- c(lines, sprintf("  labs(%s) +", paste(lab_parts, collapse = ", ")))
+    }
+    lines <- c(lines, "  theme_minimal()")
+    paste(c("library(ggplot2)", "", lines), collapse = "\n")
+  }
+  switch(
+    tab,
+    bar = {
+      req(nzchar(input$bar_x %||% ""))
+      grp <- if (!is.null(input$bar_group) && input$bar_group != "__none__") sprintf(", fill = %s", sym_col(input$bar_group)) else ""
+      pos <- if (!is.null(input$bar_group) && input$bar_group != "__none__") sprintf(', position = "%s"', input$bar_position %||% "stack") else ""
+      if (isTRUE(input$pre_count) && nzchar(input$bar_y %||% "")) {
+        base <- c(sprintf("ggplot(df, aes(x = %s, y = %s%s)) +", sym_col(input$bar_x), sym_col(input$bar_y), grp),
+                  sprintf("  geom_col(%s) +", sub("^, ", "", pos)))
+      } else {
+        base <- c(sprintf("ggplot(df, aes(x = %s%s)) +", sym_col(input$bar_x), grp),
+                  sprintf("  geom_bar(%s) +", sub("^, ", "", pos)))
+      }
+      add_extras(base, input$bar_facet)
+    },
+    hist = {
+      req(nzchar(input$hist_x %||% ""))
+      grp <- if (!is.null(input$hist_group) && input$hist_group != "__none__") sprintf(", fill = %s", sym_col(input$hist_group)) else ""
+      base <- c(sprintf("ggplot(df, aes(x = %s%s)) +", sym_col(input$hist_x), grp),
+                sprintf("  geom_histogram(bins = %d, color = \"white\") +", input$hist_bins %||% 10L))
+      add_extras(base, input$hist_facet)
+    },
+    density = {
+      req(nzchar(input$den_x %||% ""))
+      grp <- if (!is.null(input$den_group) && input$den_group != "__none__") sprintf(", color = %s", sym_col(input$den_group)) else ""
+      base <- c(sprintf("ggplot(df, aes(x = %s%s)) +", sym_col(input$den_x), grp),
+                "  geom_density() +")
+      add_extras(base, input$den_facet)
+    },
+    line = {
+      req(nzchar(input$line_x %||% ""), nzchar(input$line_y %||% ""))
+      grp <- if (!is.null(input$line_group) && input$line_group != "__none__") {
+        sprintf(", color = %s, group = %s", sym_col(input$line_group), sym_col(input$line_group))
+      } else ", group = 1"
+      base <- c(sprintf("ggplot(df, aes(x = %s, y = %s%s)) +", sym_col(input$line_x), sym_col(input$line_y), grp),
+                "  geom_line() +")
+      add_extras(base, input$line_facet)
+    },
+    pie = {
+      req(nzchar(input$pie_x %||% ""))
+      sprintf(
+        "library(dplyr)\nlibrary(plotly)\n\ndf %%>%%\n  count(label = %s, sort = TRUE) %%>%%\n  plot_ly(labels = ~label, values = ~n, type = \"pie\")",
+        sym_col(input$pie_x)
+      )
+    },
+    point = {
+      req(nzchar(input$point_x %||% ""), nzchar(input$point_y %||% ""))
+      grp <- if (!is.null(input$point_group) && input$point_group != "__none__") sprintf(", color = %s", sym_col(input$point_group)) else ""
+      base <- c(sprintf("ggplot(df, aes(x = %s, y = %s%s)) +", sym_col(input$point_x), sym_col(input$point_y), grp),
+                "  geom_point() +",
+                if (isTRUE(input$point_smooth)) '  geom_smooth(method = "lm", se = FALSE) +')
+      add_extras(base, input$point_facet)
+    },
+    box = {
+      req(nzchar(input$box_x %||% ""), nzchar(input$box_y %||% ""))
+      grp <- if (!is.null(input$box_group) && input$box_group != "__none__") sprintf(", fill = %s", sym_col(input$box_group)) else ""
+      base <- c(sprintf("ggplot(df, aes(x = %s, y = %s%s)) +", sym_col(input$box_x), sym_col(input$box_y), grp),
+                "  geom_boxplot() +")
+      add_extras(base, input$box_facet)
+    },
+    compare = "library(cataScience)\n\n# Compare counts vs within-group shares and group means vs individual observations."
+  )
+})

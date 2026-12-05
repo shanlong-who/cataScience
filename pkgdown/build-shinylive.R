@@ -51,12 +51,66 @@ for (file in helpers) {
     text <- replace_required(text, 'utils::packageVersion("cataScience")',
       encodeString(version, quote = '"'))
   }
+  if (basename(file) == "plots.R") {
+    # Avoid pulling optional DSIR and its HTTP/API dependencies into WebR.
+    text <- replace_required(text, 'requireNamespace("DSIR", quietly = TRUE)', 'FALSE')
+    text <- replace_required(text, 'DSIR::theme_dsi(base_size = base_size)',
+      'stop("Install the optional DSIR package in local R to use its theme.", call. = FALSE)')
+  }
   writeLines(text, file.path(app.dir, "R", "package", basename(file)), useBytes = TRUE)
 }
+
+# Lightweight pure-ggplot2/base-R missingness helpers replace naniar in WebR,
+# avoiding heavy transitive Wasm archives (VIM, UpSetR, visdat, sp, laeken).
+browser.missing <- c(
+  "any_miss <- function(df) anyNA(df)",
+  "all_complete <- function(df) !anyNA(df)",
+  "n_miss <- function(df) sum(is.na(df))",
+  "n_var_miss <- function(df) sum(vapply(df, anyNA, logical(1)))",
+  "n_case_miss <- function(df) if (nrow(df)) sum(!stats::complete.cases(df)) else 0L",
+  "miss_var_which <- function(df) names(df)[vapply(df, anyNA, logical(1))]",
+  "vis_miss <- function(df) {",
+  "  mat <- is.na(df)",
+  "  pct <- round(100 * colMeans(mat))",
+  "  col_labs <- paste0(names(df), ' (', pct, '%)')",
+  "  grid <- expand.grid(row = seq_len(nrow(df)), col_idx = seq_len(ncol(df)))",
+  "  grid$variable <- factor(col_labs[grid$col_idx], levels = col_labs)",
+  "  grid$status <- ifelse(as.vector(mat), cata_label('Missing'), cata_label('Present'))",
+  "  vals <- stats::setNames(c('#E2E8F0', '#D55E00'), c(cata_label('Present'), cata_label('Missing')))",
+  "  ggplot2::ggplot(grid, ggplot2::aes(x = variable, y = row, fill = status)) +",
+  "    ggplot2::geom_tile() +",
+  "    ggplot2::scale_y_reverse() +",
+  "    ggplot2::scale_fill_manual(values = vals) +",
+  "    ggplot2::labs(x = NULL, y = cata_label('Row'), fill = NULL) +",
+  "    ggplot2::theme_minimal() +",
+  "    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 35, hjust = 1))",
+  "}",
+  "gg_miss_var <- function(df) {",
+  "  s <- cata_missing(df, 'variable')",
+  "  s$variable <- factor(s$variable, levels = s$variable[order(s$missing)])",
+  "  ggplot2::ggplot(s, ggplot2::aes(x = variable, y = missing)) +",
+  "    ggplot2::geom_segment(ggplot2::aes(xend = variable, y = 0, yend = missing), color = '#94A3B8', linewidth = 0.8) +",
+  "    ggplot2::geom_point(color = '#0072B2', size = 2.8) +",
+  "    ggplot2::coord_flip() +",
+  "    ggplot2::labs(x = NULL, y = cata_label('Missing values')) +",
+  "    ggplot2::theme_minimal()",
+  "}",
+  "gg_miss_case <- function(df) {",
+  "  s <- cata_missing(df, 'record')",
+  "  ggplot2::ggplot(s, ggplot2::aes(x = row, y = missing)) +",
+  "    ggplot2::geom_col(fill = '#0072B2', width = 0.8) +",
+  "    ggplot2::labs(x = cata_label('Row'), y = cata_label('Missing values')) +",
+  "    ggplot2::theme_minimal()",
+  "}"
+)
+writeLines(browser.missing, file.path(app.dir, "R", "package", "browser-missing.R"), useBytes = TRUE)
 
 for (file in dir_ls(file.path(app.dir, "R"), glob = "*.R")) {
   text <- paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   text <- gsub("cataScience::", "", text, fixed = TRUE)
+  if (basename(file) == "app-load.R") {
+    text <- replace_required(text, "library(naniar)\n", "")
+  }
   if (basename(file) == "app-function.R") {
     text <- replace_required(text,
       'requireNamespace("cataScience", quietly = TRUE) &&\n      "cata_read" %in% getNamespaceExports("cataScience")',

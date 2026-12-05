@@ -16,7 +16,6 @@ library(bslib)
 library(DT)
 library(plotly)
 library(readxl)
-library(skimr)
 library(naniar)
 library(cowplot)
 

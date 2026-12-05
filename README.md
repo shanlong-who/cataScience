@@ -85,8 +85,7 @@ worked examples. Flagging a value does not delete or replace it.
   it with `install.packages("VIM")` to enable that choice. Missingness
   patterns use `mice::md.pattern()`.
 - **rio** is removed. Excel uses readxl; CSV uses readr.
-- **naniar** and **skimr** remain required for missingness demonstrations and
-  compact data summaries in the original app.
+- **naniar** supports missingness demonstrations in the local R app.
 - **DSIR** is optional. Install it to choose `style = "dsi"` in `cata_plot()`. The app also has a built-in theme.
 
 The app opens in your browser. Everything runs locally — no internet

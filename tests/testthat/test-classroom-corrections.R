@@ -1,3 +1,51 @@
+test_that("classroom shortcuts preserve a loaded table and its edits", {
+  local_app_dir()
+  env <- new.env(parent = globalenv())
+  source("app.R", local = env, encoding = "UTF-8")
+  shiny::testServer(env$server, {
+    session$setInputs(`ds1-demo` = 1)
+    original <- df1()
+    session$setInputs(
+      `ds1-deal_missing_method` = "drop_na",
+      `ds1-missing_variable` = "weight_kg",
+      `ds1-apply_missing` = 1
+    )
+    cleaned <- df1()
+    expect_lt(nrow(cleaned), nrow(original))
+    session$setInputs(status_load_demo = 1)
+    expect_identical(df1(), cleaned)
+    expect_equal(nrow(df2()), 31)
+    session$setInputs(hero_quickstart = 1)
+    expect_identical(df1(), cleaned)
+    expect_identical(c(import1(), import2()), c(1L, 1L))
+  })
+})
+
+test_that("the join applies and copies the reviewed keys and method", {
+  local_app_dir()
+  env <- new.env(parent = globalenv())
+  source("app.R", local = env, encoding = "UTF-8")
+  shiny::testServer(env$server, {
+    df1(tibble::tibble(`left"key` = c(1L, 1L, 2L, NA_integer_)))
+    df2(tibble::tibble(`right` = c(1L, 1L, 3L, NA_integer_), value = 1:4))
+    session$setInputs(key1 = 'left"key', key2 = "right", join = "left_join")
+    session$setInputs(action_merge = 1)
+    expect_equal(nrow(df_merged()), 6)
+    expect_equal(preview_result()$audit$unmatched_left_rows, 2)
+    copied <- new.env()
+    copied$df1 <- df1()
+    copied$df2 <- df2()
+    eval(parse(text = output$merge_code), envir = copied)
+    expect_identical(copied$df.merged, df_merged())
+    session$setInputs(join = "inner_join", apply_merge = 1)
+    expect_null(applied.join())
+    session$setInputs(action_merge = 2)
+    session$setInputs(apply_merge = 2)
+    expect_identical(applied.join()$method, "inner_join")
+    expect_equal(nrow(joined_data(applied.join())), 4)
+  })
+})
+
 test_that("verified measurements flow through an applied join to a chart and report", {
   local_app_dir()
   env <- new.env(parent = globalenv())

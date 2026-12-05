@@ -38,6 +38,13 @@
         [/^You scored (\d+) out of (\d+) \((\d+)%\)$/, '你答对了 $1 题，共 $2 题（$3%）'],
         [/^Quiz restarted with (\d+) questions\.$/, '测验已重新开始，共 $1 题。'],
         [/^Example data loaded: (.+)$/, '已载入示例数据：$1'],
+        [/^:\s*(\d+) rows · (\d+) missing$/, '：$1 行 · $2 处缺失'],
+        [/^:\s*(\d+) rows · Clean$/, '：$1 行 · 已整洁'],
+        [/^(\d+) rows · (\d+) missing$/, '$1 行 · $2 处缺失'],
+        [/^(\d+) rows · Clean$/, '$1 行 · 已整洁'],
+        [/^Missing-data step applied: (\d+) -> (\d+) rows \((\d+) -> (\d+) missing cells\)\.$/, '缺失值处理已应用：$1 -> $2 行（缺失单元格 $3 -> $4）。'],
+        [/^Outlier step applied: (\d+) -> (\d+) rows\.$/, '异常值处理已应用：$1 -> $2 行。'],
+        [/^Merged dataset \((\d+) rows\) applied! Ready in Visualize\.$/, '合并数据集（$1 行）已应用，可直接前往“可视化”使用！'],
         [/^Not quite\. The answer is: (.+)$/, (_, answer) => '这道题的正确答案是：' + (dictionaries.get(answer) || answer)]
       ];
       for (const [pattern, replacement] of patterns) {
@@ -84,7 +91,7 @@
   async function start() {
     button = document.getElementById('cata-language-switch');
     if (!button) return;
-    const response = await fetch('i18n/zh.tsv');
+    const response = await fetch('i18n/zh.tsv?v=cat-classroom-3');
     if (!response.ok) throw new Error('Cannot load the bundled language catalogue');
     for (const line of (await response.text()).split(/\r?\n/).slice(1)) {
       if (line) { const [en, zh] = line.split('\t'); dictionaries.set(en, zh); }

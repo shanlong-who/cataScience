@@ -3,7 +3,7 @@
 quizUI <- function(id) {
   ns <- NS(id)
   div(
-    class = "mx-auto",
+    class = "mx-auto py-4 px-3",
     style = "max-width: 960px;",
     card(
       card_header("Choose your topics 🎯"),
@@ -18,9 +18,9 @@ quizUI <- function(id) {
     card(
       card_header(
         div(
-          class = "d-flex justify-content-between align-items-center",
+          class = "d-flex justify-content-between align-items-center w-100",
           span("Test yourself"),
-          span(class = "text-muted small", textOutput(ns("score_text"), inline = TRUE))
+          span(class = "badge bg-light text-dark border fw-semibold", textOutput(ns("score_text"), inline = TRUE))
         )
       ),
       uiOutput(ns("progress_ui")),
@@ -141,18 +141,32 @@ quizServer <- function(id, questions) {
         ))
       }
       q <- current()
+      choice_vals <- as.list(unname(q$choices))
+      choice_names <- lapply(unname(q$choices), function(ch) {
+        cls <- if (!answered()) {
+          "quiz-choice-label"
+        } else if (identical(ch, q$answer)) {
+          "quiz-choice-label is-correct"
+        } else if (identical(ch, submitted_answer())) {
+          "quiz-choice-label is-wrong"
+        } else {
+          "quiz-choice-label"
+        }
+        tags$span(class = cls, ch)
+      })
       tagList(
-        span(class = "badge bg-info quiz-topic-badge", q$topic),
-        div(class = "mt-2 mb-2", markdown(q$question)),
+        div(class = "mb-2", span(class = "badge quiz-topic-badge", q$topic)),
+        div(class = "mt-2 mb-3 quiz-question-stem", markdown(q$question)),
         if (!is.null(q$image)) {
           tags$img(src = file.path("picture", q$image), class = "quiz-image")
         },
         div(
-          class = if (answered()) "quiz-disabled-options" else NULL,
+          class = paste("quiz-options-cards", if (answered()) "quiz-disabled-options"),
           radioButtons(
             ns("answer"),
             label = NULL,
-            choices = q$choices,
+            choiceNames = choice_names,
+            choiceValues = choice_vals,
             selected = if (answered()) submitted_answer() else character(0),
             width = "100%"
           )

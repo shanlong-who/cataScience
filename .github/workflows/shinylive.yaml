@@ -18,6 +18,11 @@ jobs:
         with:
           extra-packages: any::shinylive, any::fs, any::jsonlite, local::.
           needs: website
+      - name: Cache Shinylive WebR runtime assets
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/shinylive
+          key: shinylive-assets-0.10.16
       - name: Build the classroom and legacy URL redirect
         run: Rscript pkgdown/build-shinylive.R outputs/shinylive
       - uses: actions/upload-artifact@v4

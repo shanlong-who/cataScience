@@ -1,6 +1,6 @@
 Package: cataScience
 Title: Interactive Training App for Data Science and AI Skills
-Version: 3.0.0
+Version: 3.0.0.9000
 Authors@R: person(given = "Shanlong",
                   family = "Ding",
                   role = c("aut", "cre"),
@@ -43,7 +43,6 @@ Imports:
     rlang,
     scales,
     shiny (>= 1.8.1),
-    skimr,
     stringr,
     tibble,
     tidyr,

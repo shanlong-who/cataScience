@@ -25,7 +25,8 @@ write_cata_launcher <- function(site.dir) {
   package.files <- list.files(file.path(site.dir, "shinylive/webr/packages"), recursive = TRUE)
   paths <- unique(c(runtime.files, paste0("shinylive/webr/packages/", package.files)))
   describe_file <- function(path) list(path = path, bytes = unname(file.info(file.path(site.dir, path))$size))
-  manifest <- list(files = lapply(c(paths, "app.json"), describe_file))
+  app.hash <- unname(tools::md5sum(file.path(site.dir, "app.json")))
+  manifest <- list(app_hash = app.hash, files = lapply(c(paths, "app.json"), describe_file))
   stopifnot(all(vapply(manifest$files, function(file) is.finite(file$bytes), logical(1))))
   writeBin(charToRaw(paste0(toJSON(manifest, auto_unbox = TRUE, pretty = TRUE), "\n")),
     file.path(site.dir, "launch-manifest.json"))

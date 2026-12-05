@@ -4,6 +4,32 @@
 
 # ---- Home ---------------------------------------------------------------------
 
+home_nav_box <- function(target, ...) {
+  js <- sprintf("Shiny.setInputValue('home_jump', '%s', {priority: 'event'})", target)
+  htmltools::bindFillRole(
+    div(
+      class = "nav-card-clickable",
+      role = "button",
+      tabindex = "0",
+      onclick = js,
+      onkeydown = sprintf("if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); %s; }", js),
+      value_box(...)
+    ),
+    container = TRUE,
+    item = TRUE
+  )
+}
+
+dataset_cleaning_tabs <- function(ui_ds1, ui_ds2) {
+  div(
+    class = "dataset-switcher",
+    navset_pill(
+      nav_panel("Dataset 1", ui_ds1),
+      nav_panel("Dataset 2", ui_ds2)
+    )
+  )
+}
+
 ui_home <- page_wrap(
   layout_columns(
     col_widths = c(8, 4),
@@ -15,12 +41,18 @@ ui_home <- page_wrap(
         p("Imagine opening a cat café. Some cats enjoy meeting guests and others prefer a quiet corner. Could age, size, weight or neuter status help us understand their personalities?"),
         p("Case 1 records the cats’ measurements. Case 2 records their personalities. Start in Import, inspect both tables, then join them by ID."),
         div(
-          class = "d-flex gap-2 mt-3 flex-wrap",
+          class = "d-flex gap-2 mt-3 flex-wrap align-items-center",
+          actionButton(
+            "hero_quickstart",
+            "Load Cat Café Example & Start",
+            icon = icon("play"),
+            class = "btn btn-light hero-cta-primary"
+          ),
           tags$a(
             icon("download"), "Download datasets",
             href = "datasets.zip",
             download = NA,
-            class = "btn btn-light"
+            class = "btn btn-outline-light"
           ),
           tags$a(
             icon("envelope"), "Contact Shanlong",
@@ -46,42 +78,48 @@ ui_home <- page_wrap(
   ),
   layout_columns(
     col_widths = c(4, 4, 4),
-    value_box(
+    home_nav_box(
+      "Import",
       title = "Import",
       value = "2 files",
       showcase = icon("file-import"),
       theme = "primary",
       p("Upload your own Excel/CSV files or load the example data.")
     ),
-    value_box(
+    home_nav_box(
+      "Missing data",
       title = "Clean",
       value = "4 skills",
       showcase = icon("broom"),
       theme = "success",
       p("Missing data, outliers, text, and merging.")
     ),
-    value_box(
+    home_nav_box(
+      "Visualize",
       title = "Visualize",
       value = "7 charts",
       showcase = icon("chart-column"),
       theme = "warning",
       p("Bar, histogram, density, line, pie, scatter, and box.")
     ),
-    value_box(
+    home_nav_box(
+      "Describing data",
       title = "Statistics",
       value = "4 topics",
       showcase = icon("chart-line"),
       theme = "info",
       p("Describing data, the normal distribution, t-tests, and regression.")
     ),
-    value_box(
+    home_nav_box(
+      "Prompting levels",
       title = "AI skills",
       value = "5 pages",
       showcase = icon("robot"),
       theme = "danger",
       p("Try four AI tasks, choose a prompting level and check the results.")
     ),
-    value_box(
+    home_nav_box(
+      "Quiz",
       title = "Quiz",
       value = paste(length(quiz_questions), "questions"),
       showcase = icon("graduation-cap"),
@@ -123,8 +161,7 @@ ui_import <- navset_card_tab(
 # ---- Cleaning pages -----------------------------------------------------------
 
 ui_missing <- navset_card_tab(
-  nav_panel("Dataset 1", cleaningMissingUI("ds1")),
-  nav_panel("Dataset 2", cleaningMissingUI("ds2")),
+  nav_panel("Practise", dataset_cleaning_tabs(cleaningMissingUI("ds1"), cleaningMissingUI("ds2"))),
   nav_panel("Background", md_page("background-missing.md")),
   nav_panel("Type", md_page("background-missing-type.md")),
   nav_panel("Methodology", md_page("background-missing-methodology.md"),
@@ -132,8 +169,7 @@ ui_missing <- navset_card_tab(
 )
 
 ui_outliers <- navset_card_tab(
-  nav_panel("Dataset 1", cleaningOutlierUI("ds1")),
-  nav_panel("Dataset 2", cleaningOutlierUI("ds2")),
+  nav_panel("Practise", dataset_cleaning_tabs(cleaningOutlierUI("ds1"), cleaningOutlierUI("ds2"))),
   nav_panel("Background", md_page("background-outlier.md")),
   nav_panel("Detect", md_page("background-outlier-detect.md")),
   nav_panel("Handle", md_page("background-outlier-handle.md"),
@@ -142,8 +178,7 @@ ui_outliers <- navset_card_tab(
 )
 
 ui_text <- navset_card_tab(
-  nav_panel("Dataset 1", cleaningTextUI("ds1")),
-  nav_panel("Dataset 2", cleaningTextUI("ds2")),
+  nav_panel("Practise", dataset_cleaning_tabs(cleaningTextUI("ds1"), cleaningTextUI("ds2"))),
   nav_panel("Background", md_page("background-text.md"))
 )
 
@@ -192,7 +227,9 @@ ui_merge <- navset_card_tab(
     ),
     card(
       card_header("Merged result"),
-      DTOutput("df_merged")
+      uiOutput("merge_audit_ui"),
+      DTOutput("df_merged"),
+      code_preview_drawer("merge_code")
     )
   ),
   nav_panel("Background", md_page("background-merging.md")),
@@ -368,6 +405,10 @@ ui_visualize <- layout_sidebar(
       plotOutput("classroom_comparison", height = "470px")
     )
   ),
+  conditionalPanel(
+    "input.chart_tab && input.chart_tab !== 'Background' && input.chart_tab !== 'compare'",
+    code_preview_drawer("vis_code", label = "Show example R code for this chart")
+  ),
   conditionalPanel("input.chart_tab && input.chart_tab !== 'Background'",
     accordion(open = FALSE, accordion_panel("Communicate your finding",
       p("Use the chart on this tab. Write what it shows and one limit on what you can conclude."),
@@ -393,8 +434,12 @@ ui <- page_navbar(
       tags$link(rel = "icon", type = "image/png", href = "cata-cats.png"),
       # The ?v= query busts browser caches when the stylesheet changes;
       # bump it together with meaningful CSS edits.
-      tags$link(rel = "stylesheet", href = "custom.css?v=cat-classroom-1"),
-      tags$script(src = "i18n/interface.js", defer = NA)
+      tags$link(rel = "stylesheet", href = "custom.css?v=cat-classroom-3"),
+      tags$script(src = "i18n/interface.js?v=cat-classroom-3", defer = NA)
+    ),
+    conditionalPanel(
+      condition = "['Import','Missing data','Outliers','Text','Merge','Visualize'].includes(input['main-nav'])",
+      div(class = "page-wrap status-strip-wrap", uiOutput("dataset_status_bar"))
     )
   ),
   nav_panel("Home", ui_home, icon = icon("house")),
@@ -426,8 +471,12 @@ ui <- page_navbar(
     nav_panel("AI safety", page_wrap(md_page("ai-safety.md")), icon = icon("shield-halved"))
   ),
   nav_panel("Quiz", quizUI("quiz"), icon = icon("clipboard-check")),
-  nav_panel("Credits", page_wrap(md_page("image-credits.md")), icon = icon("image")),
   nav_spacer(),
+  nav_panel(
+    title = tagList(icon("circle-info"), tags$span(class = "cata-credits-label", "Credits")),
+    value = "Credits",
+    page_wrap(md_page("image-credits.md"))
+  ),
   nav_item(tags$button(type = "button", id = "cata-language-switch",
     class = "nav-link cata-language-switch", `data-default` = getOption("cataScience.language", "auto"),
     `aria-label` = "Switch language / 切换语言", "中文 / English")),

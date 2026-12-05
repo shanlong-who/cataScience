@@ -12,9 +12,30 @@ server <- function(input, output, session) {
 
   df1 <- reactiveVal()
   df2 <- reactiveVal()
+  trigger_demo1 <- reactiveVal(0L)
+  trigger_demo2 <- reactiveVal(0L)
 
-  import1 <- cleaningServer("ds1", df1, demo_file = "data/cat-dirty-data.xlsx")
-  import2 <- cleaningServer("ds2", df2, demo_file = "data/cat-dirty-data2.xlsx")
+  import1 <- cleaningServer("ds1", df1, demo_file = "data/cat-dirty-data.xlsx", trigger_demo = trigger_demo1)
+  import2 <- cleaningServer("ds2", df2, demo_file = "data/cat-dirty-data2.xlsx", trigger_demo = trigger_demo2)
+
+  load_empty_demos <- function() {
+    if (is.null(df1())) trigger_demo1(trigger_demo1() + 1L)
+    if (is.null(df2())) trigger_demo2(trigger_demo2() + 1L)
+  }
+
+  observeEvent(input$hero_quickstart, {
+    load_empty_demos()
+    bslib::nav_select("main-nav", "Import", session = session)
+  })
+
+  observeEvent(input$status_load_demo, {
+    load_empty_demos()
+  })
+
+  observeEvent(input$home_jump, {
+    req(nzchar(input$home_jump))
+    bslib::nav_select("main-nav", input$home_jump, session = session)
+  })
 
   # Merging ------------------------------------------------------------------
 
@@ -23,23 +44,100 @@ server <- function(input, output, session) {
   observe({
     df <- df1()
     req(df)
-    current_selected <- input$key1
+    current_selected <- isolate(input$key1)
     keep_selected <- intersect(current_selected, names(df))
+    if (!length(keep_selected) && !is.null(df2())) {
+      keep_selected <- head(intersect(c("id", "ID"), intersect(names(df), names(df2()))), 1)
+    }
     updateSelectizeInput(session, "key1", choices = names(df), selected = keep_selected)
   })
   observe({
     df <- df2()
     req(df)
-    current_selected <- input$key2
+    current_selected <- isolate(input$key2)
     keep_selected <- intersect(current_selected, names(df))
+    if (!length(keep_selected) && !is.null(df1())) {
+      keep_selected <- head(intersect(c("id", "ID"), intersect(names(df1()), names(df))), 1)
+    }
     updateSelectizeInput(session, "key2", choices = names(df), selected = keep_selected)
   })
 
   applied.join <- reactiveVal(NULL)
   observeEvent(input$apply_merge, {
+    spec <- join.preview()
+    if (is.null(spec) || !identical(spec, build_join_spec())) {
+      showNotification(
+        cata_label("Preview the join with the current tables and keys before applying it."),
+        type = "warning"
+      )
+      return()
+    }
     req(df_merged())
-    applied.join(join.preview())
+    applied.join(spec)
     updateRadioButtons(session, "vis_dataset", selected = "merged")
+    showNotification(
+      sprintf(cata_label("Merged dataset (%d rows) applied! Ready in Visualize."), nrow(df_merged())),
+      type = "message"
+    )
+  })
+
+  # Global dataset status bar shown across Import / Cleaning / Visualize
+  output$dataset_status_bar <- renderUI({
+    d1 <- df1()
+    d2 <- df2()
+    aj <- applied.join()
+    fmt_ds <- function(label_en, d) {
+      if (is.null(d)) {
+        return(tags$span(
+          class = "status-pill status-pill-empty",
+          icon("circle-minus"), " ",
+          strong(cata_label(label_en)), ": ", cata_label("Not loaded")
+        ))
+      }
+      miss <- n_miss(d)
+      tags$span(
+        class = if (miss > 0) "status-pill status-pill-warn" else "status-pill status-pill-ok",
+        icon(if (miss > 0) "circle-exclamation" else "circle-check"), " ",
+        strong(cata_label(label_en)), ": ",
+        if (miss > 0) {
+          sprintf(cata_label("%d rows · %d missing"), nrow(d), miss)
+        } else {
+          sprintf(cata_label("%d rows · No missing values"), nrow(d))
+        }
+      )
+    }
+    merged_pill <- if (is.null(aj)) {
+      tags$span(
+        class = "status-pill status-pill-empty",
+        icon("object-group"), " ",
+        strong(cata_label("Merged")), ": ", cata_label("Not applied")
+      )
+    } else {
+      merged_ok <- identical(aj$imports, c(import1(), import2()))
+      tags$span(
+        class = if (merged_ok) "status-pill status-pill-ok" else "status-pill status-pill-warn",
+        icon(if (merged_ok) "link" else "triangle-exclamation"), " ",
+        strong(cata_label("Merged")), ": ",
+        cata_label(if (merged_ok) "Applied" else "Reloaded — re-apply join")
+      )
+    }
+    div(
+      class = "dataset-status-strip",
+      div(
+        class = "d-flex flex-wrap align-items-center gap-2",
+        fmt_ds("Dataset 1", d1),
+        fmt_ds("Dataset 2", d2),
+        merged_pill
+      ),
+      if (is.null(d1) || is.null(d2)) {
+        actionButton(
+          "status_load_demo",
+          "Fill empty slots with example data",
+          icon = icon("cat"),
+          class = "btn btn-sm btn-outline-primary status-demo-btn"
+        )
+      }
+    )
   })
 
   # The working dataset for visualization, chosen in the Visualize sidebar.
@@ -69,7 +167,7 @@ server <- function(input, output, session) {
   )
   output$df_merged <- renderDT(
     {
-      req(input$action_merge)
+      req(join.preview())
       req(df_merged())
       catatable(df_merged())
     },

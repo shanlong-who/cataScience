@@ -229,6 +229,11 @@ md_page <- function(file) {
   owd <- setwd(dirname(path))
   html <- tryCatch(markdown::mark(text = lines, output = NULL), finally = setwd(owd))
   Encoding(html) <- "UTF-8"
+  # Wrap opening "Training lab guide" section (up to the first <hr>) in a styled callout box.
+  if (grepl("^\\s*<h2[^>]*>\\s*Training lab guide\\s*</h2>", html) && grepl("<hr\\s*/?>", html)) {
+    html <- sub("^\\s*(<h2[^>]*>\\s*Training lab guide\\s*</h2>.*?)(<hr\\s*/?>)",
+                '<div class="lab-guide-callout">\\1</div>', html)
+  }
   div(class = "p-2 md-page", HTML(html))
 }
 
@@ -248,11 +253,124 @@ teach_table <- function(df) {
 # Copy-to-clipboard button for a <pre>/<div> element holding text content.
 copy_button <- function(target_id, label = "Copy") {
   tags$button(
+    type = "button",
     class = "btn btn-sm btn-outline-primary mb-2",
     onclick = sprintf(
-      "navigator.clipboard.writeText(document.getElementById('%s').innerText).then(() => { this.innerText = 'Copied!'; setTimeout(() => this.innerText = '%s', 1500); });",
-      target_id, label
+      paste0(
+        "const btn = this; const prev = btn.dataset.origLabel || btn.textContent; btn.dataset.origLabel = prev; ",
+        "const copied = document.documentElement.lang === 'zh-CN' ? '已复制！' : 'Copied!'; ",
+        "const el = document.getElementById('%s'); if (!el || !navigator.clipboard) return; ",
+        "navigator.clipboard.writeText(el.innerText).then(() => { btn.textContent = copied; setTimeout(() => { btn.textContent = btn.dataset.origLabel || prev; }, 1500); }).catch(() => {});"
+      ),
+      target_id
     ),
     label
+  )
+}
+
+# Collapsible R code preview drawer so trainees can connect UI actions to R code.
+code_preview_drawer <- function(output_id, copy_id = paste0(output_id, "_copy"),
+                                label = "Show R code for this step") {
+  tags$details(
+    class = "code-drawer mt-3",
+    tags$summary(
+      icon("code"),
+      tags$span(label)
+    ),
+    div(
+      class = "pt-2",
+      copy_button(copy_id),
+      div(id = copy_id, class = "prompt-block", verbatimTextOutput(output_id, placeholder = FALSE))
+    )
+  )
+}
+
+# Package-backed data profile with standalone fallback.
+app_data_profile <- function(df) {
+  if (exists("cata_profile", mode = "function")) {
+    return(cata_profile(df))
+  }
+  if (requireNamespace("cataScience", quietly = TRUE) &&
+      "cata_profile" %in% getNamespaceExports("cataScience")) {
+    return(cataScience::cata_profile(df))
+  }
+  tibble::tibble(
+    variable = names(df),
+    type = vapply(df, function(x) paste(class(x), collapse = "/"), character(1)),
+    records = nrow(df),
+    observed = vapply(df, function(x) sum(!is.na(x)), integer(1)),
+    missing = vapply(df, function(x) sum(is.na(x)), integer(1)),
+    missing_pct = if (nrow(df)) vapply(df, function(x) 100 * mean(is.na(x)), numeric(1)) else NA_real_,
+    distinct = vapply(df, function(x) length(unique(x[!is.na(x)])), integer(1)),
+    minimum = vapply(df, function(x) if (is.numeric(x) && any(is.finite(x))) min(x, na.rm = TRUE) else NA_real_, numeric(1)),
+    median = vapply(df, function(x) if (is.numeric(x) && any(is.finite(x))) stats::median(x, na.rm = TRUE) else NA_real_, numeric(1)),
+    maximum = vapply(df, function(x) if (is.numeric(x) && any(is.finite(x))) max(x, na.rm = TRUE) else NA_real_, numeric(1))
+  )
+}
+
+# Package-backed outlier flag summary across numeric columns.
+app_outlier_flags <- function(df, k = 1.5) {
+  if (is.null(df) || !is.data.frame(df) || nrow(df) == 0) return(tibble::tibble())
+  num_cols <- names(dplyr::select(df, where(is.numeric)))
+  if (!length(num_cols)) return(tibble::tibble())
+  flag_fn <- if (exists("cata_flag_outliers", mode = "function")) {
+    cata_flag_outliers
+  } else if (requireNamespace("cataScience", quietly = TRUE) &&
+             "cata_flag_outliers" %in% getNamespaceExports("cataScience")) {
+    cataScience::cata_flag_outliers
+  } else {
+    NULL
+  }
+  id_cols <- intersect(c("id", "ID", "name"), names(df))
+  rows <- lapply(num_cols, function(col) {
+    res <- if (!is.null(flag_fn)) {
+      flag_fn(df[[col]], k = k)
+    } else {
+      keep <- recognize_outlier(df[[col]], k = k)
+      q <- stats::quantile(df[[col]], c(.25, .75), na.rm = TRUE, names = FALSE)
+      b <- q + c(-1, 1) * k * diff(q)
+      tibble::tibble(row = seq_len(nrow(df)), value = df[[col]], lower = b[1], upper = b[2], flag = !keep)
+    }
+    flagged <- res[which(res$flag), , drop = FALSE]
+    if (!nrow(flagged)) return(NULL)
+    rec_label <- paste0("#", flagged$row)
+    for (ic in id_cols) {
+      rec_label <- paste(rec_label, df[[ic]][flagged$row], sep = " · ")
+    }
+    tibble::tibble(
+      Record = rec_label,
+      Variable = col,
+      Value = round(flagged$value, 3),
+      `IQR bounds` = sprintf("[%.2f, %.2f]", flagged$lower, flagged$upper)
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+# Package-backed audited join with standalone fallback.
+app_audited_join <- function(x, y, by, method = "left_join") {
+  type <- sub("_join$", "", method)
+  if (exists("cata_join", mode = "function")) {
+    return(cata_join(x, y, by = by, type = type, relationship = "many-to-many", na_matches = "never"))
+  }
+  if (requireNamespace("cataScience", quietly = TRUE) &&
+      "cata_join" %in% getNamespaceExports("cataScience")) {
+    return(cataScience::cata_join(x, y, by = by, type = type, relationship = "many-to-many", na_matches = "never"))
+  }
+  fn <- switch(type, left = dplyr::left_join, right = dplyr::right_join,
+               inner = dplyr::inner_join, full = dplyr::full_join)
+  joined <- fn(x, y, by = by, relationship = "many-to-many", na_matches = "never")
+  unmatched_x <- dplyr::anti_join(x, y, by = by, na_matches = "never")
+  unmatched_y <- dplyr::anti_join(y, x, by = stats::setNames(names(by), unname(by)), na_matches = "never")
+  list(
+    data = joined,
+    audit = tibble::tibble(
+      left_rows = nrow(x), right_rows = nrow(y), result_rows = nrow(joined),
+      matched_left_rows = nrow(x) - nrow(unmatched_x),
+      unmatched_left_rows = nrow(unmatched_x), unmatched_right_rows = nrow(unmatched_y),
+      row_change = nrow(joined) - nrow(x)
+    ),
+    left_keys = list(summary = tibble::tibble(missing_key_rows = 0L, repeated_key_rows = 0L)),
+    right_keys = list(summary = tibble::tibble(missing_key_rows = 0L, repeated_key_rows = 0L))
   )
 }

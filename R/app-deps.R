@@ -22,7 +22,6 @@ app_dependencies <- function() {
     readxl::read_excel,
     rlang::sym,
     scales::percent_format,
-    skimr::skim,
     stringr::str_detect,
     tibble::tibble,
     tidyr::replace_na,

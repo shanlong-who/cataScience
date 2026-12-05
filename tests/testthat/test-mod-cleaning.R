@@ -170,3 +170,43 @@ test_that("the reset buttons restore the imported dataset", {
     expect_identical(rv(), df_raw)
   })
 })
+
+test_that("text cleaning works directly with live preview and guards empty variable selection", {
+  env <- cata_app_env(c("app-function.R", "mod-cleaning.R"))
+  rv <- shiny::reactiveVal()
+
+  shiny::testServer(env$cleaningServer, args = cleaning_args(rv), {
+    session$setInputs(demo = 1)
+    before <- rv()
+
+    # Applying without selecting variables leaves data intact.
+    session$setInputs(text_variable = character(0), apply_text = 1)
+    expect_identical(rv(), before)
+
+    # Live preview + apply works without needing a separate preview button click.
+    session$setInputs(
+      text_variable = "gender",
+      text_uppercase = "ALL UPPER",
+      text_replace_from = "",
+      text_replace_to = "",
+      apply_text = 2
+    )
+    expect_true("FEMALE" %in% rv()$gender || "F" %in% rv()$gender)
+  })
+})
+
+test_that("data profile, outlier flags and R code previews render cleanly", {
+  env <- cata_app_env(c("app-function.R", "mod-cleaning.R"))
+  rv <- shiny::reactiveVal()
+
+  shiny::testServer(env$cleaningServer, args = cleaning_args(rv), {
+    session$setInputs(demo = 1, outlier_free_scale = TRUE)
+    prof_html <- output$profile_ui$html
+    flags_html <- output$outlier_flags_ui$html
+    expect_match(prof_html, "weight_kg", fixed = TRUE)
+    expect_match(flags_html, "Stanley", fixed = TRUE)
+
+    session$setInputs(missing_variable = "weight_kg", deal_missing_method = "median")
+    expect_match(output$missing_code, "median", fixed = TRUE)
+  })
+})

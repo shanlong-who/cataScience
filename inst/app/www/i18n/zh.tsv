@@ -1794,3 +1794,43 @@ Open each cited passage. Keep the claims you can trace and mark any disagreement
 4. Review a coding agent’s changes	4. 审查编程智能体的修改
 Give a coding agent such as Antigravity a copy of a small R project. Ask it to add category sorting to one chart and keep the input data intact.	交给 Antigravity 等编程智能体一份小型 R 项目的副本，请它为一张图增加类别排序，同时保留输入数据。
 Read the changed lines, run the project and compare the counts before and after sorting. Explain which changes you would accept.	阅读改动的代码，运行项目，核对排序前后的计数，然后说明你会接受哪些修改。
+Load Cat Café Example & Start	载入猫咖示例并开始
+Fill empty slots with example data	为未载入的表填入示例数据
+Not loaded	未载入
+Not applied	未应用
+Applied	已应用
+Reloaded — re-apply join	表已重载，请重新应用合并
+%d rows · %d missing	%d 行 · %d 处缺失
+%d rows · No missing values	%d 行 · 无缺失值
+Show R code for this step	查看本步 R 代码
+Show example R code for this chart	查看这张图的 R 示例代码
+Data structure & quality profile	数据结构与质量画像
+Observed	有效值数
+Missing (%)	缺失（占比）
+Distinct	唯一值数
+Min	最小值
+Max	最大值
+Independent y-axis per variable	每个变量使用独立纵轴
+IQR screening flags (review before changing)	IQR 异常筛查提示（修改前请先核实）
+IQR bounds	IQR 筛查范围
+No extreme values outside 1.5 x IQR bounds.	没有超出 1.5 倍 IQR 范围的极端值。
+An IQR flag is a screening prompt, not proof of an error. Verify the source record first.	IQR 标记只是筛查提示，并不等于数据错误，请先核实原始记录。
+Please select at least one variable (or 'All') first.	请先在左侧勾选至少一个变量（或勾选“全部”）。
+Missing-data step applied: %d -> %d rows (%d -> %d missing cells).	缺失值处理已应用：%d -> %d 行（缺失单元格 %d -> %d）。
+Outlier step applied: %d -> %d rows.	异常值处理已应用：%d -> %d 行。
+Please select at least one text variable to clean.	请先选择至少一个需要清理的文本变量。
+Text cleaning applied to dataset.	文本清理已应用到数据集。
+Please load both Dataset 1 and Dataset 2 before merging.	合并前请先载入数据集 1 和数据集 2。
+Please select matching join keys for both datasets.	请为两个数据集选择数量一致的关联键。
+Preview the join with the current tables and keys before applying it.	请先用当前数据表和关联键预览，再应用合并。
+Merged dataset (%d rows) applied! Ready in Visualize.	合并数据集（%d 行）已应用，可直接前往“可视化”使用！
+Left rows	左表行数
+Right rows	右表行数
+Merged rows	合并结果行数
+Matched left rows	左表匹配行数
+Unmatched left	左表未匹配
+Unmatched right	右表未匹配
+Duplicate key rows detected (Dataset 1: %d, Dataset 2: %d). Check whether row counts increased.	检测到重复关联键记录（数据集 1：%d 行，数据集 2：%d 行），请留意合并后行数是否增加。
+Missing key rows detected (Dataset 1: %d, Dataset 2: %d). Missing keys are never matched to each other.	检测到缺失关联键记录（数据集 1：%d 行，数据集 2：%d 行），缺失键不会互相匹配。
+Present	非缺失
+Row	行号

@@ -16,13 +16,16 @@ cleaningImportUI <- function(id, label) {
       multiple = FALSE,
       accept = c(".csv", ".xlsx", ".xls")
     ),
-    actionButton(
-      ns("demo"),
-      "Or use the example data",
-      icon = icon("cat"),
-      class = "btn-outline-primary"
-    ),
-    cleaningResetButton(ns("reset_import"))
+    div(
+      class = "d-flex flex-wrap gap-2",
+      actionButton(
+        ns("demo"),
+        "Or use the example data",
+        icon = icon("cat"),
+        class = "btn-outline-primary"
+      ),
+      cleaningResetButton(ns("reset_import"))
+    )
   )
 }
 
@@ -42,11 +45,8 @@ cleaningPreviewUI <- function(id) {
   tagList(
     div(DTOutput(ns("datatable")), style = "clear: both; margin-bottom: 15px;"),
     accordion(open = FALSE,
-      accordion_panel("Original import", DTOutput(ns("original_table")))),
-    div(
-      style = "overflow-x: auto; white-space: pre; clear: both; margin-top: 15px;",
-      verbatimTextOutput(ns("glimpse"))
-    )
+      accordion_panel("Data structure & quality profile", uiOutput(ns("profile_ui"))),
+      accordion_panel("Original import", DTOutput(ns("original_table"))))
   )
 }
 
@@ -121,7 +121,8 @@ cleaningMissingUI <- function(id) {
         ),
         card(
           card_header("Preview of the cleaned dataset"),
-          DTOutput(ns("df_no_missing"))
+          DTOutput(ns("df_no_missing")),
+          code_preview_drawer(ns("missing_code"))
         )
       )
     )
@@ -134,8 +135,26 @@ cleaningOutlierUI <- function(id) {
     nav_panel(
       "Recognize",
       card(
-        card_header("Boxplots of all numeric variables"),
+        card_header(
+          div(
+            class = "d-flex justify-content-between align-items-center flex-wrap gap-2 w-100",
+            span("Boxplots of all numeric variables"),
+            div(
+              class = "mb-0 small fw-normal",
+              checkboxInput(
+                ns("outlier_free_scale"),
+                "Independent y-axis per variable",
+                value = TRUE,
+                width = "auto"
+              )
+            )
+          )
+        ),
         plotlyOutput(ns("p_outlier"), height = "480px")
+      ),
+      card(
+        card_header("IQR screening flags (review before changing)"),
+        uiOutput(ns("outlier_flags_ui"))
       )
     ),
     nav_panel("Verify a source record", sourceCorrectionUI(ns("outlier_edit"))),
@@ -168,7 +187,8 @@ cleaningOutlierUI <- function(id) {
         ),
         card(
           card_header("Preview of the cleaned dataset"),
-          DTOutput(ns("df_no_outlier"))
+          DTOutput(ns("df_no_outlier")),
+          code_preview_drawer(ns("outlier_code"))
         )
       )
     )
@@ -177,41 +197,38 @@ cleaningOutlierUI <- function(id) {
 
 cleaningTextUI <- function(id) {
   ns <- NS(id)
-  tagList(
-    layout_columns(
-      col_widths = c(5, 5, 2),
-      card(
-        selectizeInput(
-          ns("text_variable"),
-          "Please select the variables you want to edit:",
-          choices = NULL,
-          selected = NULL,
-          multiple = TRUE
-        ),
-        selectInput(
-          ns("text_uppercase"),
-          "Please select a method for upper case:",
-          choices = c("ALL UPPER", "all lower", "Like Title", "Like sentence"),
-          selected = "Like Title"
-        )
+  layout_sidebar(
+    sidebar = sidebar(
+      width = 340,
+      selectizeInput(
+        ns("text_variable"),
+        "Please select the variables you want to edit:",
+        choices = NULL,
+        selected = NULL,
+        multiple = TRUE
       ),
-      card(
-        textInput(
-          ns("text_replace_from"),
-          "Please input the text you want to replace from:"
-        ),
-        textInput(
-          ns("text_replace_to"),
-          "Please input the text you want to replace to:"
-        )
+      selectInput(
+        ns("text_uppercase"),
+        "Please select a method for upper case:",
+        choices = c("ALL UPPER", "all lower", "Like Title", "Like sentence"),
+        selected = "Like Title"
       ),
-      card(
-        actionButton(ns("show_text"), "Show results", class = "btn-outline-primary mb-2"),
-        actionButton(ns("apply_text"), "Apply cleaning to dataset", class = "btn-primary mb-2"),
-        cleaningResetButton(ns("reset_text"))
-      )
+      textInput(
+        ns("text_replace_from"),
+        "Please input the text you want to replace from:"
+      ),
+      textInput(
+        ns("text_replace_to"),
+        "Please input the text you want to replace to:"
+      ),
+      actionButton(ns("apply_text"), "Apply cleaning to dataset", class = "btn-primary"),
+      cleaningResetButton(ns("reset_text"))
     ),
-    card(DTOutput(ns("df_clean_text")))
+    card(
+      card_header("Preview of the cleaned dataset"),
+      DTOutput(ns("df_clean_text")),
+      code_preview_drawer(ns("text_code"))
+    )
   )
 }
 
@@ -219,7 +236,7 @@ cleaningTextUI <- function(id) {
 
 # data_rv: a reactiveVal holding the dataset; the module reads it and writes
 # cleaned versions back, so merging/visualization at the top level see updates.
-cleaningServer <- function(id, data_rv, demo_file = NULL) {
+cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
   moduleServer(id, function(input, output, session) {
     # Untouched copy of the last import, for the reset buttons.
     initial <- isolate(data_rv())
@@ -265,22 +282,35 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
       )
     })
 
-    observeEvent(input$demo, {
+    load_demo_file <- function(notify = TRUE) {
       req(demo_file)
       tryCatch(
         {
           df <- safe_import_data(demo_file)
           load_data(df, basename(demo_file) == "cat-dirty-data.xlsx")
-          showNotification(
-            paste("Example data loaded:", basename(demo_file)),
-            type = "message"
-          )
+          if (notify) {
+            showNotification(
+              paste("Example data loaded:", basename(demo_file)),
+              type = "message"
+            )
+          }
         },
         error = function(e) {
           showNotification(conditionMessage(e), type = "error")
         }
       )
+    }
+
+    observeEvent(input$demo, {
+      load_demo_file(notify = TRUE)
     })
+
+    if (!is.null(trigger_demo)) {
+      observeEvent(trigger_demo(), {
+        req(trigger_demo() > 0)
+        if (is.null(data_rv())) load_demo_file(notify = FALSE)
+      }, ignoreInit = TRUE)
+    }
 
     # One reset button per cleaning page, all with the same behaviour.
     walk(
@@ -308,16 +338,21 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
       need_data()
       catatable(raw_rv())
     }, server = FALSE)
-    output$glimpse <- renderPrint({
-      req(data_rv())
-      old_width <- getOption("width")
-      old_twidth <- getOption("tibble.width")
-      options(width = 150, tibble.width = Inf)
-      on.exit({
-        options(width = old_width)
-        options(tibble.width = old_twidth)
-      })
-      print(skim(data_rv()))
+    output$profile_ui <- renderUI({
+      need_data()
+      prof <- app_data_profile(data_rv())
+      display <- tibble::tibble(
+        Variable = prof$variable,
+        Type = prof$type,
+        Observed = prof$observed,
+        `Missing (%)` = sprintf("%d (%.1f%%)", prof$missing, ifelse(is.na(prof$missing_pct), 0, prof$missing_pct)),
+        Distinct = prof$distinct,
+        Min = ifelse(is.na(prof$minimum), "—", format(round(prof$minimum, 2), trim = TRUE)),
+        Median = ifelse(is.na(prof$median), "—", format(round(prof$median, 2), trim = TRUE)),
+        Max = ifelse(is.na(prof$maximum), "—", format(round(prof$maximum, 2), trim = TRUE))
+      )
+      names(display) <- cata_label(names(display))
+      div(class = "table-responsive", teach_table(display))
     })
 
     # Missing data ---------------------------------------------------------
@@ -393,11 +428,46 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
     })
 
     observeEvent(input$apply_missing, {
+      req(data_rv())
+      if (length(missing_variable()) == 0) {
+        showNotification(
+          cata_label("Please select at least one variable (or 'All') first."),
+          type = "warning"
+        )
+        return()
+      }
       if (!is.null(input$deal_missing_method)) {
+        n_before <- nrow(data_rv())
+        miss_before <- n_miss(data_rv())
         cleaned <- df_no_missing()
         if (input$deal_missing_method == "drop_na") rows(rows()[complete_rows()])
         data_rv(cleaned)
+        showNotification(
+          sprintf(
+            cata_label("Missing-data step applied: %d -> %d rows (%d -> %d missing cells)."),
+            n_before, nrow(cleaned), miss_before, n_miss(cleaned)
+          ),
+          type = "message"
+        )
       }
+    })
+
+    output$missing_code <- renderText({
+      req(data_rv())
+      vars <- missing_variable()
+      method <- input$deal_missing_method %||% "drop_na"
+      if (!length(vars)) {
+        return("library(dplyr)\nlibrary(tidyr)\n\n# Select one or more variables in the sidebar to see the R code.")
+      }
+      var_expr <- paste(encodeString(vars, quote = '"'), collapse = ", ")
+      switch(
+        method,
+        "drop_na" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  drop_na(all_of(c(%s)))", var_expr),
+        "fill" = sprintf('library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  fill(all_of(c(%s)), .direction = "%s")', var_expr, input$missing_params %||% "down"),
+        "mean" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(.x, mean(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
+        "median" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(.x, median(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
+        "knn" = sprintf("library(VIM)\n\ndf_clean <- VIM::kNN(df, variable = c(%s), imp_var = FALSE)", var_expr)
+      )
     })
 
     # has_missing() prints its own "No dataset is available." message, so no
@@ -487,10 +557,64 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
     })
 
     observeEvent(input$apply_outlier, {
+      req(data_rv())
+      if (length(outlier_variable()) == 0) {
+        showNotification(
+          cata_label("Please select at least one variable (or 'All') first."),
+          type = "warning"
+        )
+        return()
+      }
       if (!is.null(input$deal_outlier_method)) {
+        n_before <- nrow(data_rv())
         cleaned <- df_no_outlier()
         if (input$deal_outlier_method == "remove") rows(rows()[non_extreme_rows()])
         data_rv(cleaned)
+        showNotification(
+          sprintf(
+            cata_label("Outlier step applied: %d -> %d rows."),
+            n_before, nrow(cleaned)
+          ),
+          type = "message"
+        )
+      }
+    })
+
+    output$outlier_code <- renderText({
+      req(data_rv())
+      vars <- outlier_variable()
+      if (!length(vars)) {
+        return("library(cataScience)\nlibrary(dplyr)\n\n# Select one or more variables in the sidebar to see the R code.")
+      }
+      var_expr <- paste(encodeString(vars, quote = '"'), collapse = ", ")
+      if (identical(input$deal_outlier_method, "winsorize")) {
+        sprintf(
+          paste(
+            "library(dplyr)",
+            "",
+            "winsorize_iqr <- function(x, k = 1.5) {",
+            "  q <- quantile(x, c(0.25, 0.75), na.rm = TRUE)",
+            "  bounds <- q + c(-1, 1) * k * diff(q)",
+            "  pmin(pmax(x, bounds[1]), bounds[2])",
+            "}",
+            "df.clean <- df %%>%%",
+            "  mutate(across(all_of(c(%s)), winsorize_iqr))",
+            sep = "\n"
+          ),
+          var_expr
+        )
+      } else {
+        sprintf(
+          paste(
+            "library(cataScience)",
+            "library(dplyr)",
+            "",
+            "df.clean <- df %%>%%",
+            "  filter(if_all(all_of(c(%s)), ~ !coalesce(cata_flag_outliers(.x)$flag, FALSE)))",
+            sep = "\n"
+          ),
+          var_expr
+        )
       }
     })
 
@@ -508,10 +632,36 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
 
     output$p_outlier <- renderPlotly({
       need_data()
-      p <- ggplot(df_long(), aes(name, value)) +
-        geom_boxplot() +
-        labs(x = "", y = "")
+      d <- df_long()
+      free_scale <- isTRUE(input$outlier_free_scale)
+      n_vars <- length(unique(d$name))
+      if (free_scale && n_vars > 1) {
+        p <- ggplot(d, aes(x = "", y = value)) +
+          geom_boxplot(fill = "#E6F2F8", color = "#0072B2") +
+          facet_wrap(~name, scales = "free_y", ncol = min(3L, n_vars)) +
+          labs(x = NULL, y = NULL) +
+          theme_cat()
+      } else {
+        p <- ggplot(d, aes(name, value)) +
+          geom_boxplot(fill = "#E6F2F8", color = "#0072B2") +
+          labs(x = "", y = "") +
+          theme_cat()
+      }
       cata_plotly(p)
+    })
+
+    output$outlier_flags_ui <- renderUI({
+      need_data()
+      flagged <- app_outlier_flags(data_rv())
+      if (!nrow(flagged)) {
+        return(p(class = "text-muted mb-0", cata_label("No extreme values outside 1.5 x IQR bounds.")))
+      }
+      names(flagged) <- cata_label(names(flagged))
+      tagList(
+        p(class = "text-muted small mb-2",
+          cata_label("An IQR flag is a screening prompt, not proof of an error. Verify the source record first.")),
+        div(class = "table-responsive", teach_table(flagged))
+      )
     })
     output$df_no_outlier <- renderDT(
       {
@@ -535,39 +685,38 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
       )
     })
 
-    text.settings <- eventReactive(input$show_text, {
-      list(vars = input$text_variable, case = input$text_uppercase,
-           from = input$text_replace_from, to = input$text_replace_to, generation = generation())
-    })
+    # Live reactive preview for text cleaning (consistent with Missing and Outliers).
     df_cleaned_text <- reactive({
-      settings <- text.settings()
-      req(identical(settings$generation, generation()))
       req(data_rv())
       df_tmp <- data_rv()
       vars <- intersect(
-        settings$vars,
+        input$text_variable,
         names(select(df_tmp, where(is.character)))
       )
       if (length(vars) > 0) {
+        case_mode <- input$text_uppercase %||% "Like Title"
         fn <- switch(
-          settings$case,
+          case_mode,
           "ALL UPPER" = str_to_upper,
           "all lower" = str_to_lower,
           "Like Title" = str_to_title,
-          "Like sentence" = str_to_sentence
+          "Like sentence" = str_to_sentence,
+          str_to_title
         )
         df_tmp <- df_tmp %>%
           mutate(across(all_of(vars), fn))
         # Whole-cell replacement by exact match, not regex: trainee input like
         # "N/A (unknown)" must never be interpreted as a pattern.
-        if (settings$from != "") {
+        from_val <- input$text_replace_from %||% ""
+        to_val <- input$text_replace_to %||% ""
+        if (nzchar(from_val)) {
           df_tmp <- df_tmp %>%
             mutate(
               across(
                 all_of(vars),
                 ~ if_else(
-                  .x == settings$from,
-                  settings$to,
+                  .x == from_val,
+                  to_val,
                   .x,
                   missing = .x
                 )
@@ -579,7 +728,52 @@ cleaningServer <- function(id, data_rv, demo_file = NULL) {
     })
 
     observeEvent(input$apply_text, {
+      req(data_rv())
+      vars <- intersect(
+        input$text_variable,
+        names(select(data_rv(), where(is.character)))
+      )
+      if (length(vars) == 0) {
+        showNotification(
+          cata_label("Please select at least one text variable to clean."),
+          type = "warning"
+        )
+        return()
+      }
       data_rv(df_cleaned_text())
+      showNotification(
+        cata_label("Text cleaning applied to dataset."),
+        type = "message"
+      )
+    })
+
+    output$text_code <- renderText({
+      req(data_rv())
+      vars <- intersect(input$text_variable, names(select(data_rv(), where(is.character))))
+      if (!length(vars)) {
+        return("library(dplyr)\nlibrary(stringr)\n\n# Select one or more character variables in the sidebar to see the R code.")
+      }
+      var_expr <- paste(encodeString(vars, quote = '"'), collapse = ", ")
+      fn_name <- switch(
+        input$text_uppercase %||% "Like Title",
+        "ALL UPPER" = "str_to_upper",
+        "all lower" = "str_to_lower",
+        "Like Title" = "str_to_title",
+        "Like sentence" = "str_to_sentence",
+        "str_to_title"
+      )
+      from_val <- input$text_replace_from %||% ""
+      to_val <- input$text_replace_to %||% ""
+      base_code <- sprintf("library(dplyr)\nlibrary(stringr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), %s))", var_expr, fn_name)
+      if (nzchar(from_val)) {
+        paste0(
+          base_code,
+          sprintf(' %%>%%\n  mutate(across(all_of(c(%s)), ~ if_else(.x == %s, %s, .x, missing = .x)))',
+                  var_expr, encodeString(from_val, quote = '"'), encodeString(to_val, quote = '"'))
+        )
+      } else {
+        base_code
+      }
     })
 
     output$df_clean_text <- renderDT(
