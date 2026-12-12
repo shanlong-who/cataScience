@@ -99,12 +99,20 @@ browser.missing <- c(
   "}"
 )
 writeLines(browser.missing, file.path(app.dir, "R", "package", "browser-missing.R"), useBytes = TRUE)
+file_copy("pkgdown/shinylive-launcher/browser-report.R",
+          file.path(app.dir, "R", "package", "browser-report.R"))
 
 for (file in dir_ls(file.path(app.dir, "R"), glob = "*.R")) {
   text <- paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   text <- gsub("cataScience::", "", text, fixed = TRUE)
   if (basename(file) == "app-load.R") {
     text <- replace_required(text, "library(naniar)\n", "")
+  }
+  if (basename(file) == "server-visualization.R") {
+    # A static site cannot serve a session download URL in every browser.
+    text <- replace_required(text,
+      'downloadButton("classroom_html", cata_label("Download one-page HTML report"))',
+      'browser_report_link(report_plot(), input$chart_finding, input$chart_limitation, input$vis_dataset)')
   }
   if (basename(file) == "app-function.R") {
     text <- replace_required(text,
