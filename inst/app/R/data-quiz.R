@@ -471,8 +471,8 @@ quiz_questions <- list(
     explanation = paste(
       "- When an analysis feeds a decision, every step must be explicit,",
       "reproducible, and checkable.",
-      "- A fully defined workflow means AI cannot guess or improvise — and a",
-      "reviewer can audit exactly what was done.",
+      "- Explicit steps help a reviewer check the work. AI can still",
+      "make mistakes, so verify the results.",
       sep = "\n"
     )
   ),

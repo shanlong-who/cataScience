@@ -27,7 +27,15 @@ by_vec <- reactive({
 build_join_spec <- function() {
   req(input$join)
   validate(need(input$join %in% names(allowed_join_fns), cata_label("Please select a valid join method.")))
-  list(method = input$join, keys = by_vec(), imports = current_import_versions())
+  keys <- by_vec()
+  list(method = input$join, keys = keys, imports = current_import_versions(),
+       left = as.list(df1()[names(keys)]), right = as.list(df2()[unname(keys)]))
+}
+
+keys_current <- function(spec) {
+  identical(spec$imports, current_import_versions()) &&
+    identical(spec$left, as.list(df1()[names(spec$keys)])) &&
+    identical(spec$right, as.list(df2()[unname(spec$keys)]))
 }
 
 join.preview <- reactiveVal(NULL)
@@ -58,7 +66,9 @@ audited_join <- function(spec) {
 }
 
 joined_data <- function(spec) {
-  audited_join(spec)$data
+  result <- audited_join(spec)
+  validate(need(keys_current(spec), cata_label("Keys changed. Preview and apply the join again.")))
+  result$data
 }
 
 preview_result <- reactive({
@@ -85,6 +95,8 @@ output$merge_audit_ui <- renderUI({
       span(class = "audit-pill", strong(a$unmatched_left_rows), " ", cata_label("Unmatched left")),
       span(class = "audit-pill", strong(a$unmatched_right_rows), " ", cata_label("Unmatched right"))
     ),
+    if (!keys_current(join.preview()) || !a$matched_left_rows)
+      div(class = "alert alert-warning", cata_label("Review the keys and match count before applying.")),
     if (dup_warn || miss_warn) {
       div(
         class = "alert alert-warning py-2 small mb-3",
@@ -124,13 +136,9 @@ output$merge_code <- renderText({
       '  relationship = "many-to-many", na_matches = "never")',
       "joined$audit",
       "df.merged <- joined$data",
-      "",
-      "# Equivalent dplyr call:",
-      'df.merged <- %s(df1, df2, by = %s,',
-      '  relationship = "many-to-many", na_matches = "never")',
       sep = "\n"
     ),
-    by_expr, type_short, method, by_expr
+    by_expr, type_short
   )
 })
 

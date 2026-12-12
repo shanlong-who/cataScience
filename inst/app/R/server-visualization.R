@@ -406,6 +406,13 @@ output$vis_code <- renderText({
         base <- c(sprintf("ggplot(df, aes(x = %s%s)) +", sym_col(input$bar_x), grp),
                   sprintf("  geom_bar(%s) +", sub("^, ", "", pos)))
       }
+      if (!is.numeric(df0()[[input$bar_x]]) && !inherits(df0()[[input$bar_x]], c("Date", "POSIXt"))) {
+        ordered <- classroom_bar_data(df0(), input$bar_x,
+          if (isTRUE(input$pre_count)) input$bar_y, input$bar_order)
+        key <- encodeString(input$bar_x, quote = '"')
+        levels.code <- paste(encodeString(levels(ordered[[input$bar_x]]), quote = '"'), collapse = ", ")
+        base <- c(sprintf("df[[%s]] <- factor(df[[%s]], levels = c(%s))", key, key, levels.code), base)
+      }
       add_extras(base, input$bar_facet)
     },
     hist = {
@@ -453,6 +460,15 @@ output$vis_code <- renderText({
                 "  geom_boxplot() +")
       add_extras(base, input$box_facet)
     },
-    compare = "library(cataScience)\n\n# Compare counts vs within-group shares and group means vs individual observations."
+    compare = if (identical(input$comparison, "weights")) {
+      paste("library(dplyr)", "library(ggplot2)",
+        "d <- filter(df, !is.na(personality), is.finite(weight_kg))",
+        "m <- summarise(d, weight_kg = mean(weight_kg), .by = personality)",
+        "ggplot(d, aes(weight_kg, personality)) + geom_point() +",
+        "  geom_point(data = m, shape = 18, colour = 'orange', size = 4)", sep = "\n")
+    } else paste("library(dplyr)", "library(ggplot2)",
+      "d <- filter(df, !is.na(personality), !is.na(neutered))",
+      "p <- ggplot(d, aes(y = personality, fill = factor(neutered)))",
+      "cowplot::plot_grid(p + geom_bar(), p + geom_bar(position = 'fill'))", sep = "\n")
   )
 })

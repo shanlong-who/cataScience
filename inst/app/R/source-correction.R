@@ -42,7 +42,7 @@ source_value_parse <- function(text, column) {
   value
 }
 
-sourceCorrectionServer <- function(id, missing.only, data_rv, raw_rv, rows, history, generation, example) {
+sourceCorrectionServer <- function(id, missing.only, data_rv, raw_rv, rows, history, generation, example, checkpoint = function() NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
     pending <- reactiveVal(NULL)
@@ -133,6 +133,7 @@ sourceCorrectionServer <- function(id, missing.only, data_rv, raw_rv, rows, hist
           `Imported value` = source_value_text(target$original),
           `Previous value` = source_value_text(target$current),
           `Verified value` = source_value_text(value), `Source checked` = source)
+        checkpoint()
         data_rv(df)
         history(bind_rows(history(), entry))
         pending(NULL)

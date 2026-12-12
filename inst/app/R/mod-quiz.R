@@ -30,6 +30,17 @@ quizUI <- function(id) {
     ),
     card(
       card_header("Final exercise: put it all together"),
+      p("Use SDG-381-WPRO-filtered.xlsx. Each mean gives each country equal weight. Only seven years are observed."),
+      tags$details(tags$summary("Run the exercise in R"),
+        tags$pre(paste(
+          "library(readxl)", "library(dplyr)", "library(ggplot2)",
+          "d <- read_xlsx('SDG-381-WPRO-filtered.xlsx')",
+          "d.2021 <- filter(d, Year == 2021)",
+          "summarise(d.2021, low = min(UHC_Index), high = max(UHC_Index),",
+          "          average = mean(UHC_Index), middle = median(UHC_Index))",
+          "ggplot(d.2021, aes(UHC_Index, reorder(Country, UHC_Index))) + geom_point() + labs(y = NULL)",
+          "annual <- summarise(d, average = mean(UHC_Index), .by = Year)",
+          "ggplot(annual, aes(Year, average)) + geom_line() + geom_point()", sep = "\n"))),
       markdown(paste(
         "Use the **SDG 3.8.1** indicator data (download from the Home page) and,",
         "with the help of this dashboard or AI-assisted R coding:",

@@ -1576,7 +1576,7 @@ Why do policy-relevant tasks need	为什么用于政策的任务需要
 strong-structure	高度结构化
 prompting?	的提示词？
 When an analysis feeds a decision, every step must be explicit, reproducible, and checkable.	分析用于决策时，每一步都应清晰、可复现、可核查。
-A fully defined workflow means AI cannot guess or improvise — and a reviewer can audit exactly what was done.	把流程写清楚，审阅者就能检查具体做法。
+Explicit steps help a reviewer check the work. AI can still make mistakes, so verify the results.	明确的步骤方便审阅者核查。AI 仍会出错，要验证结果。
 Because AI lacks creativity	因为 AI 缺乏创造力
 Because policy work needs transparency and reproducibility	因为政策工作需要透明和可复现性
 Because it makes the plots prettier	因为这样图更漂亮
@@ -1834,3 +1834,141 @@ Duplicate key rows detected (Dataset 1: %d, Dataset 2: %d). Check whether row co
 Missing key rows detected (Dataset 1: %d, Dataset 2: %d). Missing keys are never matched to each other.	检测到缺失关联键记录（数据集 1：%d 行，数据集 2：%d 行），缺失键不会互相匹配。
 Present	非缺失
 Row	行号
+AI lab · Practice responses · No account needed	AI 实验室 · 模拟回答 · 无需账户
+Good call.	判断正确。
+Look again.	再想一想。
+Clear choice	重新选择
+Discussion prompt	课堂追问
+Go to quiz	进入测验
+Next case	下一题
+Explore the full lesson	展开完整讲义
+What can you share with an AI assistant?	哪些内容可以交给 AI？
+Two café cats	猫咖里的两只猫
+You need R code to join two cat tables. What does the assistant need to know?	你需要一段合并两张猫表的 R 代码。助手需要知道哪些信息？
+Choose the smallest useful input.	选择够用且最少的信息。
+The full workbook and staff notes	完整工作簿和员工备注
+Column names and two invented rows	列名和两行虚构数据
+A screenshot of the original records	原始记录的截图
+Leave unrelated notes out of the request.	请去掉与任务无关的备注。
+Check tool permissions and use invented examples to demonstrate the key.	先确认工具的使用权限，再用虚构示例说明关联键。
+Screenshots can reveal unrelated details.	截图可能暴露不相关的细节。
+Would removing names always be enough? Give an example.	只删掉姓名一定足够吗？请举例。
+Which prompt makes the result easier to check?	哪种提问方式让结果更容易核查？
+Measurements	身体特征
+Personality	性格
+Three cats have missing weights. All 31 have a known neuter status.	3 只猫没有体重记录。31 只猫的绝育状态都已知。
+Find the group with the highest neutering rate.	找出绝育比例最高的性格组。
+Find the group with the most cats.	找出猫最多的一组。
+Drop all incomplete rows before calculating rates.	先删除所有不完整的行，再计算比例。
+Join by ID. Show neutered and known status counts in each group.	按 ID 合并，列出每组已绝育和绝育状态已知的只数。
+Group size alone cannot give a rate.	只知道组内总数无法计算比例。
+Dropping cats with missing weight changes an unrelated denominator.	删除缺少体重的猫会改变这个问题的分母。
+Check repeated keys and unmatched rows before ranking the groups.	排序前还要检查重复键和未匹配的行。
+How would you improve the prompt if some cats had unknown status?	如果部分猫的绝育状态未知，你会如何修改提示词？
+Would you publish this average?	你会发布这个平均值吗？
+AI draft · Playful cats	AI 草稿 · Playful 组
+Mean weight is 10.54 kg.	平均体重为 10.54 公斤。
+Nine weights in kg. Two cats have missing weights.	9 个体重观测值，单位为公斤。另有 2 只猫体重缺失。
+What would you do first?	你会先做什么？
+Check Stanley’s record in the café register.	核对猫咖登记册中 Stanley 的原始记录。
+Move the decimal point because 56 looks wrong.	56 看起来不对，直接移动小数点。
+Delete all unusually large values.	删除所有异常大的观测值。
+The register confirms 5.6 kg. The mean for the same nine cats falls to 4.94 kg. Document the correction.	登记册确认是 5.6 公斤。同样 9 只猫的均值降至 4.94 公斤。请记录更正依据。
+A decimal error is a hypothesis. Verify the source first.	小数点错误只是假设，要先核实来源。
+Investigate the flag before changing the sample.	先核查异常原因，再决定是否改变样本。
+For all 28 recorded weights, filling before verification uses 6.55 kg. After verification it uses 4.75 kg. What happens to the three filled cells?	全表 28 个体重记录，核实前均值为 6.55 公斤，核实后为 4.75 公斤。先填补会怎样影响那 3 个缺失值？
+Does the same count mean the same rate?	只数相同，比例也相同吗？
+AI draft	AI 草稿
+Both groups have the same neutering rate.	两组的绝育比例相同。
+Each dot is one cat. Filled dots show neutered cats.	每个圆点代表一只猫，实心圆表示已绝育。
+How would you edit this claim?	你会如何修改这句话？
+Keep it. Both groups have four neutered cats.	保留。两组都有 4 只猫已绝育。
+Revise it. Compare 4/7 with 4/11.	修改。比较 4/7 和 4/11。
+Conclude that neutering changes personality.	得出绝育改变性格的结论。
+Four is the numerator. Count all dots in each row.	4 是分子。请数一数每一行的全部圆点。
+Aggressive 57.1% and Playful 36.4%. These are small groups from one café.	Aggressive 组为 57.1%，Playful 组为 36.4%。两组样本量都小，且来自同一家猫咖。
+This observation cannot establish cause and effect.	这个观察结果无法证明因果关系。
+Write one sentence with both fractions. Which other groups should you check?	用一句话写出两个分数。还应该检查哪些组？
+Did service coverage improve by 44.8 points?	服务覆盖水平提高了 44.8 分吗？
+UHC service coverage index · Teaching ID 17	UHC 服务覆盖指数 · 教学编号 17
+Estimate A	估计值 A
+Estimate B	估计值 B
+One record, two estimates. What would you verify before briefing a manager?	同一条记录，两种估计值。汇报前需要核查什么？
+Choose the defensible statement.	选择有依据的表述。
+Check the methods and years before describing a trend.	先核查方法与年份，再描述趋势。
+Coverage improved by 44.8 percentage points.	覆盖率提高了 44.8 个百分点。
+The methods agree because the paired test has p > 0.05.	配对检验 p > 0.05，所以两种方法一致。
+A uses the old method and B the revised method. These are index points. The workbook contains no time column.	A 为旧方法，B 为新方法。单位是指数分值。工作簿中没有时间列。
+The columns represent different methods. There is no time comparison.	两列代表不同方法，没有时间对比。
+A test of the mean difference cannot establish individual agreement.	均值差异检验无法证明每条记录的结果一致。
+Across 28 pairs, differences range from −28.0 to +44.8. Why does that matter even with p = 0.069?	28 对数据的差值介于 −28.0 和 +44.8。即使 p = 0.069，为什么仍要关注这个范围？
+Start the guided café lesson	猫咖自学
+Use my data	自己的数据
+Teach a class	课堂演示
+Follow one question from the two tables to a chart, then challenge an AI claim.	从两张表出发，用一张图回答问题，再检验 AI 的结论。
+Load or replace tables	导入或更换数据表
+- 📄 Choose a worksheet and review the first rows before applying.	可选择工作表，确认预览后再应用。
+Preview join	预览合并
+AI lab	AI 实验室
+Reset café examples	重置猫咖示例
+These demonstrations use fixed teaching data. Your uploaded tables stay unchanged.	此处演示使用固定教学数据，不会修改你上传的表。
+Teach	授课
+No café examples loaded.	当前没有载入猫咖示例。
+Open comparison	进入对照看图
+How many cats are in each table?	两张表各有多少只猫？
+Do missing weights matter for a neutering rate?	计算绝育比例需要体重吗？
+Can Stanley weigh 56 kg?	Stanley 真的有 56 公斤吗？
+Do F and Female mean the same thing?	F 和 Female 是同一种编码吗？
+Can you match every cat exactly once?	每只猫能否恰好匹配一次？
+Which group has the highest neutering rate?	哪个性格组的绝育比例最高？
+Explain one finding and one limitation.	写出一项发现和一项局限。
+Check both previews. The original tables each have 31 rows.	分别查看预览。两张原表各有 31 行。
+All three missing cells are weights. Keep all cats for the rate. Check unusual weights before trying any imputation.	原表缺失的 3 个值都是体重。计算绝育比例时保留全部猫，填补前先核查异常体重。
+Open Verify a source record. Check a08, weight_kg against the register. Also check a30, length_cm.	打开原始记录核对，按登记册核实 a08 的 weight_kg 和 a30 的 length_cm。
+Choose gender. Keep case and replace F with Female, then M with Male. Leave id unchanged.	选择 gender，保持大小写，将 F 替换为 Female，再将 M 替换为 Male。不要改动 id。
+Preview a left join on id. Expect 31 matches, no extra rows and no unmatched IDs. If rows were removed, undo or restore the examples. Apply the join to continue.	按 id 预览左连接。应匹配 31 行，无额外行和未匹配记录。若删过行，请撤销或恢复示例，再应用合并。
+Use Compare charts with the merged table. Compare the two groups with four neutered cats.	用合并表对照看图。比较两个各有 4 只猫已绝育的组。
+Calm has 6/8. Check 4/7 against 4/11. Open Communicate your finding below the chart and download your report.	Calm 组为 6/8。再比较 4/7 和 4/11。在图下方展开报告区，写下发现并下载。
+Check your reasoning	核对思路
+Show a hint	查看提示
+Data check passed	数据检查通过
+Go to merge	前往合并
+Next step	下一步
+Hide guide	收起引导
+**It used the old method.** It did not cite a method version.	**它使用了旧方法。** 没有注明方法版本。
+Illustration recalculated from the four displayed domain scores, rounded to one decimal.	本例按表中四个分领域分数重新计算，总分保留一位小数。
+SDG 3.8.1 metadata · scaling and weights	SDG 3.8.1 元数据 · 换算和权重
+Use SDG-381-WPRO-filtered.xlsx. Each mean gives each country equal weight. Only seven years are observed.	请使用 SDG-381-WPRO-filtered.xlsx。每个国家权重相同，仅有 7 个观测年份。
+Run the exercise in R	在 R 中完成练习
+Keep the text NA as a value on import	导入时保留文本 NA
+Choose a CSV or Excel file	选择 CSV 或 Excel 文件
+Undo last edit	撤销上一步
+Restore original and clear all edits	恢复原表并清空全部修改
+Keep case	保持大小写
+Loaded from	当前来源
+Worksheet	工作表
+Blank cells are missing. Check the preview before replacing the table.	空白单元格视为缺失。请检查预览后再替换当前表。
+Use this table	使用此表
+CSV row %d expects %s but has %s.	CSV 第 %d 行预期为 %s，实际为 %s。
+Check the delimiter. Save as comma-separated CSV.	请检查分隔符，并保存为逗号分隔的 CSV。
+The table has no records.	数据表中没有记录。
+No edit to undo.	没有可撤销的修改。
+A pattern compares at least two columns. See the count above.	缺失模式至少需要两列。请查看上方计数。
+Fill only when adjacent rows refer to the same unit. Never carry a weight between cats.	仅在相邻行属于同一观测单位时考虑顺序填补。不要把一只猫的体重填给另一只。
+Verify extreme values before filling. Check whether fractional values make sense.	填补前请先核查极端值，并确认该变量能否取小数。
+Keys changed. Preview and apply the join again.	关联键已改变，请重新预览并应用合并。
+Review the keys and match count before applying.	应用前请重新核对关联键和匹配行数。
+Review join	需复核合并
+ · %d/%d matched	 · 匹配 %d/%d 行
+Not petted minus petted	未被抚摸组减去被抚摸组
+Draw another sample	重新抽样
+Change the effect with the same cats. Draw another sample to see random variation. Over many samples, larger effects and larger samples usually increase power.	先在同一批猫中改变效应量，再重新抽样观察随机波动。多次抽样时，更大的效应量和样本量通常能提高检验效能。
+The interval includes zero. This does not establish agreement for individual countries.	区间包含零。不能据此认定各国的两种估计结果一致。
+It did not cite a method version.	它没有注明方法版本。
+Working code can use an outdated method.	能运行的代码也可能使用过时的方法。
+Check the tracer scales and weights against the source.	请按原始资料核对示踪指标的量纲和权重。
+A detailed workflow helps reviewers check the output. Verify each step.	具体流程有助于复核，仍要逐步核实结果。
+— complete cases may be unbiased, but precision can fall.	：完整案例分析可能无偏，但精度可能下降。
+— upload the same file and ask for a paired comparison: How different are the two methods? Which IDs move the most? Is the difference statistically significant (paired t-test)?	：上传同一文件并做配对比较。两种方法相差多少？哪些编号差异最大？配对 t 检验结果如何？
+No missing values	无缺失值
+Write a report	写报告

@@ -10,12 +10,15 @@ cleaningImportUI <- function(id, label) {
   ns <- NS(id)
   card(
     card_header(label),
+    checkboxInput(ns("literal_na"), "Keep the text NA as a value on import", FALSE),
     fileInput(
       ns("file"),
-      "Upload a .csv / .xlsx / .xls file (one sheet):",
+      "Choose a CSV or Excel file",
       multiple = FALSE,
       accept = c(".csv", ".xlsx", ".xls")
     ),
+    uiOutput(ns("import_review")),
+    uiOutput(ns("import_source")),
     div(
       class = "d-flex flex-wrap gap-2",
       actionButton(
@@ -32,12 +35,14 @@ cleaningImportUI <- function(id, label) {
 # "Undo everything": restore the dataset as it was imported. Offered on the
 # import card and next to every "Apply cleaning" button.
 cleaningResetButton <- function(id) {
-  actionButton(
+  tagList(actionButton(paste0(id, "_undo"), "Undo last edit", icon = icon("rotate-left"),
+    class = "btn-outline-primary"),
+    actionButton(
     id,
-    "Reset to original data",
+    "Restore original and clear all edits",
     icon = icon("rotate-left"),
     class = "btn-outline-secondary"
-  )
+  ))
 }
 
 cleaningPreviewUI <- function(id) {
@@ -96,6 +101,8 @@ cleaningMissingUI <- function(id) {
             ),
             selected = "drop_na"
           ),
+          conditionalPanel("input.deal_missing_method == 'mean' || input.deal_missing_method == 'median'",
+            ns = ns, p("Verify extreme values before filling. Check whether fractional values make sense.")),
           checkboxGroupInput(
             ns("missing_variable"),
             "Please select variables to deal with:",
@@ -104,6 +111,7 @@ cleaningMissingUI <- function(id) {
           ),
           conditionalPanel(
             condition = "input.deal_missing_method == 'fill'",
+            p("Fill only when adjacent rows refer to the same unit. Never carry a weight between cats."),
             ns = ns,
             selectInput(
               ns("missing_params"),
@@ -210,8 +218,8 @@ cleaningTextUI <- function(id) {
       selectInput(
         ns("text_uppercase"),
         "Please select a method for upper case:",
-        choices = c("ALL UPPER", "all lower", "Like Title", "Like sentence"),
-        selected = "Like Title"
+        choices = c("Keep case", "ALL UPPER", "all lower", "Like Title", "Like sentence"),
+        selected = "Keep case"
       ),
       textInput(
         ns("text_replace_from"),
@@ -236,7 +244,7 @@ cleaningTextUI <- function(id) {
 
 # data_rv: a reactiveVal holding the dataset; the module reads it and writes
 # cleaned versions back, so merging/visualization at the top level see updates.
-cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
+cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL, is_demo = reactiveVal(FALSE)) {
   moduleServer(id, function(input, output, session) {
     # Untouched copy of the last import, for the reset buttons.
     initial <- isolate(data_rv())
@@ -246,7 +254,12 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
     generation <- reactiveVal(0L)
     import.version <- reactiveVal(0L)
     example <- reactiveVal(FALSE)
+    undo <- reactiveVal(NULL)
+    checkpoint <- function() {
+      undo(list(data = data_rv(), rows = rows(), log = history()))
+    }
     restore <- function(df) {
+      undo(NULL)
       generation(generation() + 1L)
       rows(seq_len(nrow(df)))
       history(tibble())
@@ -258,8 +271,8 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
       import.version(import.version() + 1L)
       restore(df)
     }
-    sourceCorrectionServer("missing_edit", TRUE, data_rv, raw_rv, rows, history, generation, example)
-    sourceCorrectionServer("outlier_edit", FALSE, data_rv, raw_rv, rows, history, generation, example)
+    sourceCorrectionServer("missing_edit", TRUE, data_rv, raw_rv, rows, history, generation, example, checkpoint)
+    sourceCorrectionServer("outlier_edit", FALSE, data_rv, raw_rv, rows, history, generation, example, checkpoint)
 
     # Friendly empty state shown in place of tables and plots before import.
     need_data <- function() {
@@ -270,23 +283,79 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
     }
 
     # Import -------------------------------------------------------------
-    observeEvent(input$file, {
-      tryCatch(
-        {
-          df <- safe_import_data(input$file$datapath, input$file$name)
-          load_data(df)
-        },
-        error = function(e) {
-          showNotification(conditionMessage(e), type = "error")
-        }
-      )
+    pending <- reactiveVal(NULL)
+    label <- reactiveVal(NULL)
+    output$import_source <- renderUI({
+      req(label())
+      p(class = "small", cata_label("Loaded from"), " ", tags$code(label()))
     })
-
+    output$import_review <- renderUI({
+      item <- req(pending())
+      tagList(
+        if (length(item$sheets)) selectInput(session$ns("sheet"), "Worksheet", item$sheets),
+        p("Blank cells are missing. Check the preview before replacing the table."),
+        uiOutput(session$ns("sample")),
+        actionButton(session$ns("accept_import"), "Use this table", class = "btn-primary"))
+    })
+    observeEvent(input$file, {
+      pending(NULL)
+      tryCatch({
+        f <- input$file
+        ext <- tolower(tools::file_ext(f$name))
+        sheets <- if (ext %in% c("xls", "xlsx")) readxl::excel_sheets(f$datapath)
+        pending(list(path = f$datapath, name = f$name, sheets = sheets, ext = ext))
+      }, error = function(e) showNotification(conditionMessage(e), type = "error"))
+    })
+    candidate <- reactive({
+      item <- req(pending())
+      sheet <- if (length(item$sheets)) {
+        req(input$sheet %in% item$sheets)
+        input$sheet
+      } else 1
+      na <- if (isTRUE(input$literal_na)) "" else c("", "NA")
+      tryCatch({
+        issues <- character()
+        df <- withCallingHandlers(safe_import_data(item$path, item$name, sheet, na),
+          warning = function(w) {
+            issues <<- c(issues, conditionMessage(w))
+            invokeRestart("muffleWarning")
+          })
+        if (item$ext == "csv") {
+          errors <- readr::problems(df)
+          if (nrow(errors)) stop(sprintf(cata_label("CSV row %d expects %s but has %s."),
+            errors$row[1], errors$expected[1], errors$actual[1]))
+          if (ncol(df) == 1L && grepl("[;\\t]", names(df)[1]))
+            stop(cata_label("Check the delimiter. Save as comma-separated CSV."))
+        }
+        if (length(issues)) stop(issues[1])
+        if (!nrow(df)) stop(cata_label("The table has no records."))
+        list(data = df, name = if (length(item$sheets)) paste(item$name, sheet, sep = " / ") else item$name)
+      }, error = function(e) list(error = conditionMessage(e)))
+    })
+    output$sample <- renderUI({
+      result <- candidate()
+      if (!is.null(result$error)) return(div(class = "alert alert-danger", result$error))
+      div(class = "table-responsive", sprintf("%d × %d", nrow(result$data), ncol(result$data)),
+        tags$table(class = "table table-sm", tags$thead(tags$tr(lapply(names(result$data), tags$th))),
+          tags$tbody(lapply(seq_len(min(4, nrow(result$data))), function(i)
+            tags$tr(lapply(result$data, function(x) tags$td(as.character(x[i]))))))))
+    })
+    observeEvent(input$accept_import, {
+      result <- candidate()
+      if (!is.null(result$error)) return(showNotification(result$error, type = "error"))
+      is_demo(FALSE)
+      load_data(result$data)
+      label(result$name)
+      pending(NULL)
+    })
     load_demo_file <- function(notify = TRUE) {
       req(demo_file)
       tryCatch(
         {
           df <- safe_import_data(demo_file)
+          pending(NULL)
+          is_demo(TRUE)
+          label(basename(demo_file))
           load_data(df, basename(demo_file) == "cat-dirty-data.xlsx")
           if (notify) {
             showNotification(
@@ -308,7 +377,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
     if (!is.null(trigger_demo)) {
       observeEvent(trigger_demo(), {
         req(trigger_demo() > 0)
-        if (is.null(data_rv())) load_demo_file(notify = FALSE)
+        if (is.null(data_rv()) || is_demo()) load_demo_file(notify = FALSE)
       }, ignoreInit = TRUE)
     }
 
@@ -316,6 +385,15 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
     walk(
       c("reset_import", "reset_missing", "reset_outlier", "reset_text"),
       function(.id) {
+        observeEvent(input[[paste0(.id, "_undo")]], {
+          prev <- undo()
+          if (is.null(prev)) return(showNotification(cata_label("No edit to undo.")))
+          generation(generation() + 1L)
+          rows(prev$rows)
+          history(prev$log)
+          data_rv(prev$data)
+          undo(NULL)
+        })
         observeEvent(input[[.id]], {
           req(raw_rv())
           restore(raw_rv())
@@ -440,6 +518,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
         n_before <- nrow(data_rv())
         miss_before <- n_miss(data_rv())
         cleaned <- df_no_missing()
+        checkpoint()
         if (input$deal_missing_method == "drop_na") rows(rows()[complete_rows()])
         data_rv(cleaned)
         showNotification(
@@ -464,8 +543,8 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
         method,
         "drop_na" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  drop_na(all_of(c(%s)))", var_expr),
         "fill" = sprintf('library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  fill(all_of(c(%s)), .direction = "%s")', var_expr, input$missing_params %||% "down"),
-        "mean" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(.x, mean(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
-        "median" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(.x, median(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
+        "mean" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(as.double(.x), mean(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
+        "median" = sprintf("library(dplyr)\nlibrary(tidyr)\n\ndf.clean <- df %%>%%\n  mutate(across(all_of(c(%s)), ~ {\n    if (is.numeric(.x) && any(!is.na(.x))) replace_na(as.double(.x), median(.x, na.rm = TRUE)) else .x\n  }))", var_expr),
         "knn" = sprintf("library(VIM)\n\ndf_clean <- VIM::kNN(df, variable = c(%s), imp_var = FALSE)", var_expr)
       )
     })
@@ -490,6 +569,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
     })
     output$p_aggr <- renderPlot({
       need_missing()
+      validate(need(ncol(data_rv()) > 1, cata_label("A pattern compares at least two columns. See the count above.")))
       mice::md.pattern(as.data.frame(data_rv()), rotate.names = TRUE)
     })
     output$p_gg_miss_var <- renderPlotly({
@@ -568,6 +648,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
       if (!is.null(input$deal_outlier_method)) {
         n_before <- nrow(data_rv())
         cleaned <- df_no_outlier()
+        checkpoint()
         if (input$deal_outlier_method == "remove") rows(rows()[non_extreme_rows()])
         data_rv(cleaned)
         showNotification(
@@ -697,6 +778,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
         case_mode <- input$text_uppercase %||% "Like Title"
         fn <- switch(
           case_mode,
+          "Keep case" = identity,
           "ALL UPPER" = str_to_upper,
           "all lower" = str_to_lower,
           "Like Title" = str_to_title,
@@ -740,6 +822,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
         )
         return()
       }
+      checkpoint()
       data_rv(df_cleaned_text())
       showNotification(
         cata_label("Text cleaning applied to dataset."),
@@ -756,6 +839,7 @@ cleaningServer <- function(id, data_rv, demo_file = NULL, trigger_demo = NULL) {
       var_expr <- paste(encodeString(vars, quote = '"'), collapse = ", ")
       fn_name <- switch(
         input$text_uppercase %||% "Like Title",
+        "Keep case" = "identity",
         "ALL UPPER" = "str_to_upper",
         "all lower" = "str_to_lower",
         "Like Title" = "str_to_title",

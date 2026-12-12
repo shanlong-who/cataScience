@@ -323,6 +323,7 @@ ui_stats_ttest <- div(
           "True difference in purring minutes:",
           min = 0, max = 10, value = 4, step = 0.5
         ),
+        actionButton("st_resample", "Draw another sample", icon = icon("shuffle")),
         uiOutput("st_t_text")
       ),
       layout_columns(
@@ -335,9 +336,7 @@ ui_stats_ttest <- div(
       )
     ),
     card_footer(
-      "Small samples + small differences → large p-values: the data cannot",
-      " distinguish the difference from chance. More cats or bigger",
-      " differences → smaller p-values."
+      "Change the effect with the same cats. Draw another sample to see random variation. Over many samples, larger effects and larger samples usually increase power."
     )
   ),
   layout_columns(

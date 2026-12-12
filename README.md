@@ -93,7 +93,9 @@ connection is needed after installation.
 
 Start with **Import → Or use the example data**, then follow **Cleaning →
 Missing data**, **Cleaning → Outliers**, **Visualize** and **Quiz**.
-Use **Reset to original data** to compare cleaning choices.
+Choose **Start the guided café lesson** for seven steps, **Use my data** to preview your own file, or **Teach a class** to open the presentation controls. **Undo last edit** reverses one change. **Restore original and clear all edits** resets the entire table and its correction history.
+
+Five interactive AI cases use fixed responses. Vote before revealing feedback, compare two groups with four neutered cats each and discuss why two UHC estimates differ. No model account is required.
 
 Use RStudio's Stop button or Escape in the console to stop the app.
 Live demonstrations with an external AI assistant need internet access.

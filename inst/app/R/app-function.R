@@ -16,6 +16,8 @@ has_missing <- function(df) {
       n_var_miss(df), " variables with missing,\n",
       n_case_miss(df), " row incomplete."
     )
+  } else if (ncol(df) == 1L) {
+    cat(cata_label("No missing values"))
   } else {
     # Keep mice's complete-data cat as part of the original app's character.
     # head() avoids printing artificial NA lines if the message changes.
@@ -82,7 +84,7 @@ impute_mean_vars <- function(df, vars) {
     mutate(across(
       all_of(vars),
       ~ if (is.numeric(.x) && any(!is.na(.x))) {
-        replace_na(.x, mean(.x, na.rm = TRUE))
+        replace_na(as.double(.x), mean(.x, na.rm = TRUE))
       } else {
         .x
       }
@@ -98,7 +100,7 @@ impute_median_vars <- function(df, vars) {
     mutate(across(
       all_of(vars),
       ~ if (is.numeric(.x) && any(!is.na(.x))) {
-        replace_na(.x, median(.x, na.rm = TRUE))
+        replace_na(as.double(.x), median(.x, na.rm = TRUE))
       } else {
         .x
       }
@@ -138,22 +140,22 @@ catatable <- function(df) {
 
 # Import an uploaded or bundled file, stopping with a readable message when
 # the file cannot be used. Callers wrap this in tryCatch + showNotification.
-safe_import_data <- function(path, original_name = path) {
+safe_import_data <- function(path, original_name = path, sheet = 1, na = c("", "NA")) {
   if (is.null(path) || !file.exists(path)) {
     stop("Please upload a valid file.", call. = FALSE)
   }
   format <- tolower(tools::file_ext(original_name))
   if (requireNamespace("cataScience", quietly = TRUE) &&
       "cata_read" %in% getNamespaceExports("cataScience")) {
-    return(cataScience::cata_read(path, format = format))
+    return(cataScience::cata_read(path, format = format, sheet = sheet, na = na))
   }
   # A small reader fallback keeps the classic app usable as a standalone
   # directory, including existing shinylive deployments without this package.
   df <- switch(format,
-    csv = readr::read_csv(path, show_col_types = FALSE, progress = FALSE,
+    csv = readr::read_csv(path, na = na, show_col_types = FALSE, progress = FALSE,
                           name_repair = "check_unique"),
-    xls = readxl::read_xls(path, .name_repair = "check_unique"),
-    xlsx = readxl::read_xlsx(path, .name_repair = "check_unique"),
+    xls = readxl::read_xls(path, sheet = sheet, na = na, .name_repair = "check_unique"),
+    xlsx = readxl::read_xlsx(path, sheet = sheet, na = na, .name_repair = "check_unique"),
     stop("Please choose a CSV, XLS, or XLSX file.", call. = FALSE)
   )
   if (!is.data.frame(df)) {
@@ -162,7 +164,7 @@ safe_import_data <- function(path, original_name = path) {
   if (ncol(df) == 0) {
     stop("The uploaded file has no columns.", call. = FALSE)
   }
-  as_tibble(df)
+  if (format == "csv") df else as_tibble(df)
 }
 
 # Plot theme used in the training app.
@@ -357,6 +359,8 @@ app_audited_join <- function(x, y, by, method = "left_join") {
       "cata_join" %in% getNamespaceExports("cataScience")) {
     return(cataScience::cata_join(x, y, by = by, type = type, relationship = "many-to-many", na_matches = "never"))
   }
+  for (key in names(by)) if (is.character(x[[key]])) x[[key]][trimws(x[[key]]) %in% ""] <- NA
+  for (key in by) if (is.character(y[[key]])) y[[key]][trimws(y[[key]]) %in% ""] <- NA
   fn <- switch(type, left = dplyr::left_join, right = dplyr::right_join,
                inner = dplyr::inner_join, full = dplyr::full_join)
   joined <- fn(x, y, by = by, relationship = "many-to-many", na_matches = "never")

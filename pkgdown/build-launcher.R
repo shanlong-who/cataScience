@@ -15,6 +15,7 @@ write_cata_launcher <- function(site.dir) {
   if (file.exists(old.bundle) && !file.remove(old.bundle)) stop("Could not retire ", old.bundle)
   file.copy("pkgdown/shinylive-launcher/launch.js", site.dir, overwrite = TRUE)
   runtime.files <- c(
+    "shinylive/webr/vfs/usr/share/fonts/NotoSansSC-Regular.otf",
     "shinylive/shinylive.js", "shinylive/shinylive.css", "shinylive/style-resets.css",
     list.files(file.path(site.dir, "shinylive"), pattern = "^chunk-.*[.]js$", full.names = FALSE),
     list.files(file.path(site.dir, "shinylive/webr"), pattern = "[.](js|mjs|wasm|gz|metadata|so)$", full.names = FALSE)

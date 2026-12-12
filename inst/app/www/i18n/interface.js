@@ -91,7 +91,24 @@
   async function start() {
     button = document.getElementById('cata-language-switch');
     if (!button) return;
-    const response = await fetch('i18n/zh.tsv?v=cat-classroom-3');
+    // Programmatic tab selection can leave Bootstrap's navigation dropdown open.
+    jQuery(document).on('shown.bs.tab', '.navbar [data-value]', () => {
+      document.querySelectorAll('.navbar .dropdown-toggle').forEach(toggle => {
+        window.bootstrap?.Dropdown?.getOrCreateInstance(toggle).hide();
+        toggle.classList.remove('show');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.parentElement.querySelector('.dropdown-menu')?.classList.remove('show');
+      });
+      window.scrollTo(0, 0);
+    });
+    Shiny.addCustomMessageHandler('cafe-report', open => {
+      if (open) document.getElementById('report_panel')?.scrollIntoView({block: 'start'});
+    });
+    Shiny.addCustomMessageHandler('cafe-upload', open => {
+      const panel = document.getElementById('upload-panel');
+      if (panel) panel.open = open;
+    });
+    const response = await fetch('i18n/zh.tsv?v=cat-classroom-4');
     if (!response.ok) throw new Error('Cannot load the bundled language catalogue');
     for (const line of (await response.text()).split(/\r?\n/).slice(1)) {
       if (line) { const [en, zh] = line.split('\t'); dictionaries.set(en, zh); }

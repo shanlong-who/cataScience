@@ -10,7 +10,7 @@ build_home <- function(destination, chinese) {
   copy <- if (chinese) {
     c(language = "zh-CN", title = "在猫咖学数据科学", headline = "在猫咖，", accent = "学数据科学。",
       description = "你接手了一家有 31 只猫的猫咖。用两张表核对它们的身长和体重，比较不同性格的猫，再用一张图向别人讲清你的发现。",
-      enter = "进入中文课堂", browser = "在浏览器中学习，无需安装 R。首次打开需要下载课堂。",
+      enter = "进入中文课堂", browser = "支持七步自学、课堂演示和五个 AI 互动案例。首次授课请提前加载。",
       badges = "R 包状态", badge.version = "CRAN 正式版", badge.downloads = "CRAN 累计下载量",
       badge.check = "查看 R CMD check 结果", badge.lifecycle = "项目成熟度：成熟",
       alt = "善龙的两只虎斑猫，一只眯着眼，另一只靠在它身边。", caption = "善龙的两只猫",
@@ -20,13 +20,13 @@ build_home <- function(destination, chinese) {
       reveal = "核对 Stanley 的原始记录", answer = "原表把小数点漏掉了。在课堂里，你可以亲手输入 5.6，保留原来的 56，再用核实后的体重作图。",
       data.title = "两份课堂原表", data.intro = "想先用 Excel 看一眼？两份表各有 31 只猫，可以用猫的 ID 对应起来。",
       measures = "猫的名字、体重与身长", traits = "猫的品种、毛色与性格",
-      more = "继续学习", first = "课堂入门", first.text = "一键开始猫咖示例，查看合并审计和 R 代码，再试试 AI 练习。",
+      more = "继续学习", first = "课堂入门", first.text = "核对体重、检查合并结果，再判断 AI 是否忽略了分母。",
       workflow = "数据质量练习", workflow.text = "比较清理方法，检查关联键，解释图表中的分母。",
       guide.text = "在 R 中安装 cataScience、启动课堂、查阅函数和示例。", news = "版本记录")
   } else {
     c(language = "en", title = "Learn data science in a cat café", headline = "Learn data science", accent = "in a cat café.",
       description = "You run a café with 31 cats. Use two tables to check their measurements, compare their personalities and explain what you find in a chart.",
-      enter = "Open the classroom", browser = "Runs in your browser. Allow time for the first download.",
+      enter = "Open the classroom", browser = "Seven guided steps, a teaching mode and five interactive AI cases. Load before class.",
       badges = "R package status", badge.version = "Current CRAN version", badge.downloads = "Total CRAN downloads",
       badge.check = "View R CMD check results", badge.lifecycle = "Lifecycle: mature",
       alt = "An illustration of Shanlong’s two tabby cats nestled together.", caption = "Shanlong’s two cats",
@@ -36,7 +36,7 @@ build_home <- function(destination, chinese) {
       reveal = "Check Stanley’s original record", answer = "A decimal point was missing. In the classroom you can enter 5.6, keep the original 56 and plot the verified weight.",
       data.title = "The two classroom workbooks", data.intro = "Prefer to start in Excel? Both sheets contain the same 31 cats, matched by cat ID.",
       measures = "Cat names and measurements", traits = "Breeds, colours and personalities",
-      more = "Keep learning", first = "Getting started", first.text = "Start the cat café example, inspect the join audit and R code, then try the AI exercises.",
+      more = "Keep learning", first = "Getting started", first.text = "Verify a weight, check the join and decide whether an AI draft missed the denominator.",
       workflow = "Data quality in practice", workflow.text = "Compare cleaning choices, check join keys and explain chart denominators.",
       guide.text = "Install cataScience in R, launch the app and look up functions and examples.", news = "Release notes")
   }

@@ -6,6 +6,11 @@ classroom_comparison <- function(df, lesson) {
     cata_label("Select the merged cat tables to compare personality groups.")))
   df <- df[!is.na(df[[group]]) & !is.na(df[[field]]), , drop = FALSE]
   validate(need(nrow(df) > 0, cata_label("No complete records for these fields.")))
+  if (lesson != "shares") {
+    validate(need(is.numeric(df$weight_kg), cata_label("Weight must be numeric.")))
+    df <- df[is.finite(df$weight_kg), , drop = FALSE]
+    validate(need(nrow(df) > 0, cata_label("No complete records for these fields.")))
+  }
   group.n <- table(as.character(df[[group]]))
   axis.labels <- setNames(paste0(names(group.n), " (n=", as.integer(group.n), ")"), names(group.n))
   group.axis <- scale_y_discrete(labels = axis.labels)
@@ -14,15 +19,15 @@ classroom_comparison <- function(df, lesson) {
     df$status[df$status == "TRUE"] <- cata_label("Yes")
     df$status[df$status == "FALSE"] <- cata_label("No")
     bars <- ggplot(df, aes(y = personality, fill = status)) +
-      group.axis + palette_cat() + labs(y = NULL, fill = cata_label("Neutered"))
+      group.axis + palette_cat() + labs(y = NULL, fill = cata_label("Neutered")) +
+      guides(fill = guide_legend(title.position = "top")) +
+      theme(legend.position = "bottom",
+            legend.text = element_text(margin = margin(l = 6, r = 12)))
     counts <- bars + geom_bar() + labs(x = cata_label("Number of cats"))
     shares <- bars + geom_bar(position = "fill") +
       scale_x_continuous(labels = scales::label_percent()) + labs(x = cata_label("Within-group percentage"))
     return(cowplot::plot_grid(counts, shares, nrow = 1))
   }
-  validate(need(is.numeric(df$weight_kg), cata_label("Weight must be numeric.")))
-  df <- df[is.finite(df$weight_kg), , drop = FALSE]
-  validate(need(nrow(df) > 0, cata_label("No complete records for these fields.")))
   means <- summarise(df, average = mean(weight_kg), .by = personality)
   limits <- range(c(0, df$weight_kg))
   weights <- ggplot(df, aes(y = personality, x = weight_kg)) + group.axis +
@@ -63,5 +68,5 @@ write_classroom_report <- function(file, chart, finding, limitation, dataset, la
       tags$img(src = base64enc::dataURI(file = png, mime = "image/png"), alt = label("Selected chart")),
       tags$h2(label("One finding")), tags$p(finding),
       tags$h2(label("One limitation")), tags$p(limitation))))
-  writeLines(enc2utf8(c("<!doctype html>", as.character(doc))), file, useBytes = TRUE)
+  writeLines(enc2utf8(c("<!doctype html>", as.character(htmltools::doRenderTags(doc)))), file, useBytes = TRUE)
 }

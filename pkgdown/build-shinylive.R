@@ -149,10 +149,24 @@ app <- append(app, extra, after = length(app) - 1L)
 writeLines(c(bootstrap, app), file.path(app.dir, "app.R"), useBytes = TRUE)
 cat("\nPrepared classroom from cataScience", version, "\n")
 
+# Reuse an existing tested WebR package set for repeat builds of this classroom.
+cache <- Sys.getenv("CATASCIENCE_WASM_CACHE", "")
+if (nzchar(cache)) {
+  prior <- read_json(file.path(cache, "build-info.json"))
+  stopifnot(identical(prior$assets, assets.version),
+            identical(prior$shinylive, as.character(packageVersion("shinylive"))))
+  packages <- "shinylive/webr/packages"
+  checks <- read_json(file.path(cache, "launch-manifest.json"), simplifyVector = TRUE)$files
+  checks <- checks[startsWith(checks$path, paste0(packages, "/")), ]
+  stopifnot(nrow(checks) > 0, all(file.info(file.path(cache, checks$path))$size == checks$bytes))
+  dir_create(file.path(site.dir, "shinylive/webr"))
+  dir_create(unique(dirname(file.path(site.dir, checks$path))))
+  file_copy(file.path(cache, checks$path), file.path(site.dir, checks$path))
+}
 shinylive::export(app.dir, site.dir,
   subdir = "",
   assets_version = assets.version,
-  wasm_packages = TRUE, quiet = FALSE,
+  wasm_packages = !nzchar(cache), quiet = FALSE,
   template_params = list(
     title = "cataScience",
     include_in_head = '<link rel="icon" type="image/png" href="https://shanlong-who.github.io/cata/favicon-96x96.png">'
@@ -161,6 +175,33 @@ shinylive::export(app.dir, site.dir,
 file_copy("pkgdown/favicon/favicon-96x96.png", file.path(site.dir, "favicon-96x96.png"), overwrite = TRUE)
 file_copy("pkgdown/favicon/favicon.ico", file.path(site.dir, "favicon.ico"), overwrite = TRUE)
 file_create(file.path(site.dir, ".nojekyll"))
+# webR renders static charts and reports through fontconfig in its virtual filesystem.
+# Include the upstream license alongside the unmodified Simplified Chinese font.
+font.dir <- file.path(site.dir, "shinylive/webr/vfs/usr/share/fonts")
+font.base <- "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/"
+font.files <- c("NotoSansSC-Regular.otf" = "SubsetOTF/SC/NotoSansSC-Regular.otf",
+                "NotoSansSC-LICENSE.txt" = "LICENSE")
+hashes <- c("b189a3afc31942fe81931222172cf48b", "55719faa0112708e946b820b24b14097")
+for (i in seq_along(font.files)) {
+  target <- file.path(font.dir, names(font.files)[i])
+  cached <- file.path("outputs", names(font.files)[i])
+  if (file.exists(cached) && tools::md5sum(cached) == hashes[i]) {
+    file_copy(cached, target, overwrite = TRUE)
+  } else {
+    download.file(paste0(font.base, font.files[i]), target, mode = "wb")
+  }
+  stopifnot(tools::md5sum(target) == hashes[i])
+}
+runtime <- file.path(site.dir, "shinylive/webr/R.js")
+js <- readLines(runtime, warn = FALSE, encoding = "UTF-8")
+regular <- grep("^loadFile.*NotoSans-Regular.ttf", js, value = TRUE)
+stopifnot(length(regular) == 1L)
+# The default /usr/share/fonts directory has a prebuilt cache. Use the
+# separate user font directory already scanned by the WebR fontconfig.
+chinese <- gsub("NotoSans-Regular.ttf", "NotoSansSC-Regular.otf", regular, fixed = TRUE)
+chinese <- sub("'/usr/share/fonts'", "'/home/web_user/fonts'", chinese, fixed = TRUE)
+js <- append(js, chinese, after = match(regular, js))
+writeLines(js, runtime, useBytes = TRUE)
 source("pkgdown/build-launcher.R", local = TRUE)
 write_cata_launcher(site.dir)
 write_json(list(package = "cataScience", version = version,

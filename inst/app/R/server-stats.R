@@ -169,13 +169,14 @@ output$st_p_clt <- renderPlot({
 # ---- t-test ---------------------------------------------------------------------
 
 st_ttest_data <- reactive({
-  n <- input$st_t_n
-  diff <- input$st_t_diff
-  # Deterministic per input combination, so the demo is reproducible.
-  set.seed(42 + n * 100 + diff * 10)
+  n <- req(input$st_t_n)
+  diff <- req(input$st_t_diff)
+  # Hold the noise fixed until learners deliberately redraw the sample.
+  set.seed(42 + (input$st_resample %||% 0L))
+  noise <- matrix(rnorm(200, 0, 8), ncol = 2)[seq_len(n), , drop = FALSE]
   tibble(
     group = rep(c("Petted", "Not petted"), each = n),
-    minutes = c(rnorm(n, 20 + diff, 8), rnorm(n, 20, 8))
+    minutes = c(20 + diff + noise[, 1], 20 + noise[, 2])
   ) %>%
     mutate(minutes = pmax(round(minutes, 1), 0))
 })
@@ -198,7 +199,7 @@ output$st_t_table <- renderUI({
   res <- st_ttest_result()
   teach_table(tibble(
     Quantity = c(
-      "Mean (not petted)", "Mean (petted)", "Difference",
+      "Mean (not petted)", "Mean (petted)", "Not petted minus petted",
       "95% CI", "p-value"
     ),
     Value = c(
@@ -262,7 +263,7 @@ output$st_methods_text <- renderUI({
       "The two methods give systematically different values — switching
        methods changes the indicator, so a time series must not mix them."
     } else {
-      "No systematic difference between methods is detectable in these data."
+      "The interval includes zero. This does not establish agreement for individual countries."
     }
   )
 })

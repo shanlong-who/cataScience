@@ -15,8 +15,11 @@ server <- function(input, output, session) {
   trigger_demo1 <- reactiveVal(0L)
   trigger_demo2 <- reactiveVal(0L)
 
-  import1 <- cleaningServer("ds1", df1, demo_file = "data/cat-dirty-data.xlsx", trigger_demo = trigger_demo1)
-  import2 <- cleaningServer("ds2", df2, demo_file = "data/cat-dirty-data2.xlsx", trigger_demo = trigger_demo2)
+  demo1 <- reactiveVal(FALSE)
+  demo2 <- reactiveVal(FALSE)
+  guided <- reactiveVal(FALSE)
+  import1 <- cleaningServer("ds1", df1, demo_file = "data/cat-dirty-data.xlsx", trigger_demo = trigger_demo1, is_demo = demo1)
+  import2 <- cleaningServer("ds2", df2, demo_file = "data/cat-dirty-data2.xlsx", trigger_demo = trigger_demo2, is_demo = demo2)
 
   load_empty_demos <- function() {
     if (is.null(df1())) trigger_demo1(trigger_demo1() + 1L)
@@ -25,16 +28,62 @@ server <- function(input, output, session) {
 
   observeEvent(input$hero_quickstart, {
     load_empty_demos()
+    guided(TRUE)
     bslib::nav_select("main-nav", "Import", session = session)
   })
 
+  observeEvent(input$own_data, {
+    guided(FALSE)
+    session$sendCustomMessage("cafe-upload", TRUE)
+    bslib::nav_select("main-nav", "Import", session = session)
+  })
+  observeEvent(input$start_teaching, {
+    updateCheckboxInput(session, "teach", value = TRUE)
+    load_empty_demos()
+    guided(TRUE)
+    bslib::nav_select("main-nav", "Import", session = session)
+  })
+  observeEvent(input$teach, {
+    toggle <- getExportedValue("bslib", if ("toggle_sidebar" %in% getNamespaceExports("bslib"))
+      "toggle_sidebar" else "sidebar_toggle")
+    toggle("chart_options", open = !input$teach, session = session)
+  }, ignoreInit = TRUE)
+  observeEvent(input$reset_demo, {
+    if (demo1() && demo2()) {
+      updateTextAreaInput(session, "chart_finding", value = "")
+      updateTextAreaInput(session, "chart_limitation", value = "")
+      bslib::accordion_panel_close("report_panel", "finding")
+    }
+    if (demo1()) trigger_demo1(trigger_demo1() + 1L)
+    if (demo2()) trigger_demo2(trigger_demo2() + 1L)
+    if (demo1() || demo2()) {
+      applied.join(NULL)
+      join.preview(NULL)
+      updateRadioButtons(session, "vis_dataset", selected = "ds1")
+      bslib::nav_select("main-nav", "Import", session = session)
+    } else showNotification(cata_label("No café examples loaded."))
+  })
+  observe({
+    if (guided() && demo1() && demo2()) session$sendCustomMessage("cafe-upload", FALSE)
+  })
   observeEvent(input$status_load_demo, {
     load_empty_demos()
   })
 
   observeEvent(input$home_jump, {
     req(nzchar(input$home_jump))
-    bslib::nav_select("main-nav", input$home_jump, session = session)
+    target <- input$home_jump
+    if (target == "Report") {
+      bslib::accordion_panel_open("report_panel", "finding")
+      session$sendCustomMessage("cafe-report", TRUE)
+      return()
+    }
+    if (target == "Compare") {
+      target <- "Visualize"
+      updateRadioButtons(session, "vis_dataset", selected = "merged")
+      bslib::nav_select("chart_tab", "compare", session = session)
+    }
+    bslib::nav_select("main-nav", target, session = session)
   })
 
   # Merging ------------------------------------------------------------------
@@ -81,6 +130,14 @@ server <- function(input, output, session) {
     )
   })
 
+  output$compare_shortcut <- renderUI({
+    req(!guided() || isTRUE(input$teach) || !demo1() || !demo2())
+    aj <- req(applied.join())
+    req(keys_current(aj), all(c("personality", "neutered") %in% names(joined_data(aj))))
+    lesson_jump("Compare", "Open comparison")
+  })
+  source("R/cafe-guide.R", local = TRUE, encoding = "UTF-8")
+
   # Global dataset status bar shown across Import / Cleaning / Visualize
   output$dataset_status_bar <- renderUI({
     d1 <- df1()
@@ -113,12 +170,15 @@ server <- function(input, output, session) {
         strong(cata_label("Merged")), ": ", cata_label("Not applied")
       )
     } else {
-      merged_ok <- identical(aj$imports, c(import1(), import2()))
+      merged_ok <- keys_current(aj)
+      audit <- if (identical(aj$imports, current_import_versions())) audited_join(aj)$audit
+      if (!is.null(audit) && audit$matched_left_rows == 0L) merged_ok <- FALSE
       tags$span(
         class = if (merged_ok) "status-pill status-pill-ok" else "status-pill status-pill-warn",
         icon(if (merged_ok) "link" else "triangle-exclamation"), " ",
         strong(cata_label("Merged")), ": ",
-        cata_label(if (merged_ok) "Applied" else "Reloaded — re-apply join")
+        cata_label(if (merged_ok) "Applied" else "Review join"),
+        if (!is.null(audit)) sprintf(cata_label(" · %d/%d matched"), audit$matched_left_rows, audit$left_rows)
       )
     }
     div(

@@ -184,8 +184,7 @@ ui_ai_prompting <- div(
           "- Policy analysis and research outputs.",
           "- Any high-stakes or regulatory work.",
           "",
-          "A fully defined workflow — AI cannot guess or improvise. This is",
-          "what makes the output **transparent, reproducible, and checkable**.",
+          "A detailed workflow helps reviewers check the output. Verify each step.",
           sep = "\n"
         )),
         div(
@@ -337,20 +336,22 @@ ui_ai_case <- div(
       "question above. AI answered instantly: clean R code, clear steps, a",
       "professional explanation.",
       "",
-      "**It used the old method.** It did not warn us. It could not — the",
-      "2025 revision was not part of what it had learned.",
+      "**It used the old method.** It did not cite a method version.",
       sep = "\n"
     ))
   ),
   card(
     card_header("Same data, two very different answers"),
+    p("Illustration recalculated from the four displayed domain scores, rounded to one decimal."),
+    tags$a(href = "https://unstats.un.org/sdgs/metadata/files/Metadata-03-08-01.pdf#page=5",
+      target = "_blank", "SDG 3.8.1 metadata · scaling and weights"),
     teach_table(tribble(
       ~Domain, ~`Old method`, ~`New method (2025)`,
       "RMNCH", "80.0", "77.1",
       "Infectious diseases", "58.4", "86.7",
       "NCD", "28.6", "41.9",
       "Service capacity and access", "71.0", "71.0",
-      "Overall index", "55.5", "66.7"
+      "Overall index", "55.5", "66.8"
     )),
     markdown(paste(
       "An **11-point gap** on a 100-point index — enough to change a",
@@ -370,8 +371,7 @@ ui_ai_case <- div(
         "  revisions may not be in it.",
         "- **Institution-specific rules** (weights, revisions, footnotes)",
         "  are exactly what generic training data lacks.",
-        "- AI cannot tell that it is using an outdated method — the code",
-        "  runs, the numbers appear, everything looks done.",
+        "- Working code can use an outdated method.",
         "- Polished output **hides** mistakes. Unless a human checks, the",
         "  error travels straight into slides and briefings.",
         sep = "\n"
@@ -410,8 +410,7 @@ ui_ai_case <- div(
       )
     ),
     markdown(paste(
-      "With the method spelled out and the weights supplied, AI reproduced",
-      "the revised results exactly. **AI can calculate very fast. Only",
+      "Check the tracer scales and weights against the source. **AI can calculate very fast. Only",
       "humans know which calculation is the right one.**",
       sep = "\n"
     ))
@@ -427,7 +426,7 @@ ui_ai_case <- div(
       "   **Visualize** to compare the two columns (scatterplot with a",
       "   diagonal reference in mind; or reshape and use a box plot).",
       "2. **With AI** — upload the same file and ask for a paired",
-      "   comparison: How different are the two methods? Which countries",
+      "   comparison: How different are the two methods? Which IDs",
       "   move the most? Is the difference statistically significant",
       "   (paired t-test)?",
       "3. **Interpret** — if a country's score rises 10 points because the",

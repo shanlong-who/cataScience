@@ -2,6 +2,8 @@
 # (ui-stats.R, ui-ai-training.R, ui-ai-pages.R); the quiz and per-dataset
 # cleaning UIs come from mod-quiz.R and mod-cleaning.R.
 
+source("R/ai-lab.R", local = TRUE, encoding = "UTF-8")
+
 # ---- Home ---------------------------------------------------------------------
 
 home_nav_box <- function(target, ...) {
@@ -44,20 +46,24 @@ ui_home <- page_wrap(
           class = "d-flex gap-2 mt-3 flex-wrap align-items-center",
           actionButton(
             "hero_quickstart",
-            "Load Cat Café Example & Start",
+            "Start the guided café lesson",
             icon = icon("play"),
             class = "btn btn-light hero-cta-primary"
           ),
+          actionButton("own_data", "Use my data", icon = icon("file-import"), class = "btn-outline-light"),
+          actionButton("start_teaching", "Teach a class", icon = icon("chalkboard-user"), class = "btn-outline-light")
+        ),
+        div(class = "d-flex gap-3 mt-2",
           tags$a(
             icon("download"), "Download datasets",
             href = "datasets.zip",
             download = NA,
-            class = "btn btn-outline-light"
+            class = "text-white small"
           ),
           tags$a(
             icon("envelope"), "Contact Shanlong",
             href = "mailto:dings@who.int",
-            class = "btn btn-outline-light"
+            class = "text-white small"
           )
         )
       )
@@ -69,12 +75,9 @@ ui_home <- page_wrap(
   ),
   card(
     card_header("The data science workflow"),
-    app_img("2-workflow.png", alt = "Import, tidy, transform, visualize, model, communicate"),
-    card_footer(
-      "We follow this loop throughout the training: the pages in the navbar",
-      " mirror each step, the AI pages teach you to work with an assistant,",
-      " and the Quiz checks what you remember."
-    )
+    div(class = "cafe-path", lapply(c("Import", "Missing data", "Outliers", "Text", "Merge", "Visualize", "AI safety"),
+      function(page) lesson_jump(page, page, "btn btn-outline-primary"))),
+    card_footer("Follow one question from the two tables to a chart, then challenge an AI claim.")
   ),
   layout_columns(
     col_widths = c(4, 4, 4),
@@ -111,7 +114,7 @@ ui_home <- page_wrap(
       p("Describing data, the normal distribution, t-tests, and regression.")
     ),
     home_nav_box(
-      "Prompting levels",
+      "AI safety",
       title = "AI skills",
       value = "5 pages",
       showcase = icon("robot"),
@@ -134,11 +137,13 @@ ui_home <- page_wrap(
 ui_import <- navset_card_tab(
   nav_panel(
     "Practise",
+    tags$details(id = "upload-panel", open = NA, class = "lab-notes",
+      tags$summary("Load or replace tables"),
     card(
       card_header("📂 Upload your data files"),
       markdown(paste(
         "- 📝 Please upload one or two Excel/CSV files.",
-        "- 📄 Each file should contain only one sheet.",
+        "- 📄 Choose a worksheet and review the first rows before applying.",
         "- 🤝 If you don't need to merge data, uploading one file is enough.",
         "- 🐱 No file at hand? Use the **example data** buttons.",
         sep = "\n"
@@ -148,7 +153,7 @@ ui_import <- navset_card_tab(
       col_widths = c(6, 6),
       cleaningImportUI("ds1", "Dataset 1"),
       cleaningImportUI("ds2", "Dataset 2")
-    ),
+    )),
     navset_card_tab(
       nav_panel("Dataset 1", cleaningPreviewUI("ds1")),
       nav_panel("Dataset 2", cleaningPreviewUI("ds2"))
@@ -219,8 +224,9 @@ ui_merge <- navset_card_tab(
             )
           ),
           div(class = "col-sm-6 d-flex flex-wrap gap-2",
-            actionButton("action_merge", "Merge!", class = "btn-primary"),
-            actionButton("apply_merge", "Apply merging to dataset")
+            actionButton("action_merge", "Preview join", class = "btn-primary"),
+            actionButton("apply_merge", "Apply merging to dataset"),
+            uiOutput("compare_shortcut", inline = TRUE)
           )
         )
       )
@@ -256,6 +262,7 @@ vis_select <- function(id, label) {
 
 ui_visualize <- layout_sidebar(
   sidebar = sidebar(
+    id = "chart_options",
     width = 300,
     title = "Global options",
     radioButtons(
@@ -406,11 +413,11 @@ ui_visualize <- layout_sidebar(
     )
   ),
   conditionalPanel(
-    "input.chart_tab && input.chart_tab !== 'Background' && input.chart_tab !== 'compare'",
+    "input.chart_tab && input.chart_tab !== 'Background'",
     code_preview_drawer("vis_code", label = "Show example R code for this chart")
   ),
   conditionalPanel("input.chart_tab && input.chart_tab !== 'Background'",
-    accordion(open = FALSE, accordion_panel("Communicate your finding",
+    accordion(id = "report_panel", open = FALSE, accordion_panel("Communicate your finding", value = "finding",
       p("Use the chart on this tab. Write what it shows and one limit on what you can conclude."),
       textAreaInput("chart_finding", "One finding", width = "100%"),
       textAreaInput("chart_limitation", "One limitation", width = "100%"),
@@ -434,12 +441,22 @@ ui <- page_navbar(
       tags$link(rel = "icon", type = "image/png", href = "cata-cats.png"),
       # The ?v= query busts browser caches when the stylesheet changes;
       # bump it together with meaningful CSS edits.
-      tags$link(rel = "stylesheet", href = "custom.css?v=cat-classroom-3"),
-      tags$script(src = "i18n/interface.js?v=cat-classroom-3", defer = NA)
+      tags$link(rel = "stylesheet", href = "custom.css?v=cat-classroom-4"),
+      tags$script(src = "i18n/interface.js?v=cat-classroom-4", defer = NA)
     ),
+    conditionalPanel("input.teach", div(class = "teaching-bar",
+      lesson_jump("Import", "Import", "btn btn-sm btn-outline-primary"),
+      lesson_jump("Outliers", "Outliers", "btn btn-sm btn-outline-primary"),
+      lesson_jump("Merge", "Merge", "btn btn-sm btn-outline-primary"),
+      lesson_jump("Visualize", "Visualize", "btn btn-sm btn-outline-primary"),
+      lesson_jump("AI safety", "AI lab", "btn btn-sm btn-outline-primary"),
+      lesson_jump("Quiz", "Quiz", "btn btn-sm btn-outline-primary"),
+      actionButton("reset_demo", "Reset café examples", class = "btn-sm btn-outline-secondary"))),
+    conditionalPanel("['Describing data','Normal distribution','t-test','Regression'].includes(input['main-nav'])",
+      div(class = "fixed-data", "These demonstrations use fixed teaching data. Your uploaded tables stay unchanged.")),
     conditionalPanel(
       condition = "['Import','Missing data','Outliers','Text','Merge','Visualize'].includes(input['main-nav'])",
-      div(class = "page-wrap status-strip-wrap", uiOutput("dataset_status_bar"))
+      div(class = "page-wrap status-strip-wrap", uiOutput("dataset_status_bar"), uiOutput("cafe_guide"))
     )
   ),
   nav_panel("Home", ui_home, icon = icon("house")),
@@ -464,14 +481,15 @@ ui <- page_navbar(
   nav_menu(
     "AI",
     icon = icon("robot"),
-    nav_panel("Prompting levels", page_wrap(ui_ai_prompting), icon = icon("layer-group")),
-    nav_panel("Four AI tasks", page_wrap(ui_ai_tasks), icon = icon("list-check")),
-    nav_panel("AI-assisted analysis", page_wrap(ui_ai_training), icon = icon("magnifying-glass-chart")),
-    nav_panel("When AI gets it wrong", page_wrap(ui_ai_case), icon = icon("triangle-exclamation")),
-    nav_panel("AI safety", page_wrap(md_page("ai-safety.md")), icon = icon("shield-halved"))
+    nav_panel("AI safety", page_wrap(lab_safety), icon = icon("shield-halved")),
+    nav_panel("Prompting levels", page_wrap(lab_prompt), icon = icon("layer-group")),
+    nav_panel("AI-assisted analysis", page_wrap(lab_weights), icon = icon("magnifying-glass-chart")),
+    nav_panel("Four AI tasks", page_wrap(lab_claim), icon = icon("list-check")),
+    nav_panel("When AI gets it wrong", page_wrap(lab_method), icon = icon("triangle-exclamation"))
   ),
   nav_panel("Quiz", quizUI("quiz"), icon = icon("clipboard-check")),
   nav_spacer(),
+  nav_item(div(class = "teach-toggle", checkboxInput("teach", "Teach", width = "auto"))),
   nav_panel(
     title = tagList(icon("circle-info"), tags$span(class = "cata-credits-label", "Credits")),
     value = "Credits",

@@ -34,7 +34,8 @@ cata_read <- function(path, format = tools::file_ext(path), sheet = 1,
            na = na, .name_repair = "check_unique")
   }
   cata_assert_data(data)
-  tibble::as_tibble(data)
+  # Keep readr's parsing diagnostics attached to CSV tables.
+  if (format == "csv") data else tibble::as_tibble(data)
 }
 
 cata_assert_data <- function(data) {
@@ -161,7 +162,7 @@ cata_flag_outliers <- function(x, k = 1.5, limits = NULL) {
 cata_check_keys <- function(data, key) {
   cata_assert_columns(data, key)
   keys <- data[key]
-  missing <- Reduce(`|`, lapply(keys, function(x) is.na(x) | (is.character(x) & trimws(x) == "")))
+  missing <- Reduce(`|`, lapply(keys, function(x) is.na(x) | ((is.character(x) || is.factor(x)) & trimws(x) == "")))
   repeated <- duplicated(keys) | duplicated(keys, fromLast = TRUE)
   repeated[missing] <- FALSE
   exact <- duplicated(data) | duplicated(data, fromLast = TRUE)
@@ -199,6 +200,13 @@ cata_join <- function(x, y, by, type = c("left", "inner", "full", "right"),
   na_matches <- match.arg(na_matches, c("never", "na"))
   relationship <- match.arg(relationship, c("one-to-one", "one-to-many", "many-to-one", "many-to-many"))
   by <- stats::setNames(y.keys, x.keys)
+  # Normalize blank keys only on the two working copies.
+  normalize_key <- function(z) {
+    if (is.character(z) || is.factor(z)) z[!is.na(z) & trimws(z) == ""] <- NA
+    z
+  }
+  x[x.keys] <- lapply(x[x.keys], normalize_key)
+  y[y.keys] <- lapply(y[y.keys], normalize_key)
   fn <- switch(type, left = dplyr::left_join, inner = dplyr::inner_join,
                full = dplyr::full_join, right = dplyr::right_join)
   joined <- fn(x, y, by = by, relationship = relationship, na_matches = na_matches, suffix = suffix)

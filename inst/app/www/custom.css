@@ -762,3 +762,66 @@ footer.browser-edition a:hover {
 [lang="zh-CN"] body {
   font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
 }
+
+/* Guided classroom and projection layout. */
+.cafe-path, .teaching-bar, .cafe-guide, .lab-footer {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.65rem;
+}
+.cafe-path { padding:1rem; justify-content:space-evenly }
+.cafe-path button { border-radius:2rem; padding:.45rem 1rem }
+.teach-toggle { color:white; padding:.25rem .45rem; font-weight:600 }
+.teach-toggle .form-group,.teach-toggle .checkbox,.teach-toggle label { margin:0 }
+.teach-toggle input { accent-color:#006393 }
+.teaching-bar,.fixed-data { justify-content:center; text-align:center; padding:.38rem; background:#e7f5fa; color:#124b62 }
+.cafe-guide { margin-top:.65rem; padding:.6rem 1rem; background:#ebf7fc; border-radius:.75rem; border-left:4px solid #0072b2 }
+.cafe-guide > div { flex:1 1 20rem }
+.cafe-guide p,.lab-footer p { margin:.4rem 0 }
+.check-ok { color:#006650; font-weight:600 }
+.lab-notes { margin:.7rem 0 1rem; border:1px solid #dae5eb; border-radius:1rem; background:white; padding:.85rem 1rem }
+.lab-notes > summary,.cafe-guide summary,.lab-footer summary { cursor:pointer; font-weight:600; color:#005c89 }
+.lab-notes[open] > summary { margin-bottom:1rem }
+.ai-lab { color:#122f42; max-width:1120px; margin:auto; font-size:1.1rem }
+.ai-lab > h2 { font-size:clamp(1.55rem,3vw,2.45rem); margin:.4rem 0 1.2rem; line-height:1.15 }
+.lab-kicker { display:flex; gap:1rem; color:#096966; font-weight:700; font-size:.95rem }
+.lab-columns { display:grid; grid-template-columns:.95fr 1.2fr; gap:2rem; align-items:start }
+.lab-evidence { padding:1.35rem; background:white; border:1px solid #d5e4ec; box-shadow:0 6px 24px #17465e09; border-radius:1rem }
+.lab-evidence img { width:100%; height:185px; object-fit:cover; border-radius:.75rem }
+.lab-evidence p { margin:1rem 0 0 }
+.lab-evidence h3 { font-size:1.55rem }
+.lab-evidence h4 { font-size:1.05rem; color:#075e65; margin:.65rem 0 }
+.lab-columns fieldset { display:flex; flex-direction:column; gap:.6rem }
+.lab-columns legend { font-weight:700; float:none; font-size:1.25rem }
+.lab-columns input { position:absolute; opacity:0; width:1px; height:1px }
+.lab-columns label { display:flex; cursor:pointer; align-items:center; gap:.75rem; padding:.65rem; border:2px solid #ccdce4; border-radius:.8rem; background:white; font-weight:500; margin:0 }
+.lab-columns label b { display:grid; place-items:center; flex:0 0 32px; height:32px; background:#edf4f7; border-radius:50%; color:#005e8c }
+.lab-columns input:focus-visible + label { outline:3px solid #b25800 }
+.lab-columns input:checked + label,.lab-columns label:hover { border-color:#006a99; background:#edf8ff }
+.lab-answer { display:none; order:2; padding:.8rem 1rem; border-radius:.65rem; background:#fff0d9; color:#773800 }
+.lab-answer.right { background:#d5f2e8; color:#125342 }
+.lab-columns input:checked + label + .lab-answer { display:block }
+.lab-footer { margin:1rem 0; padding-top:.7rem; border-top:1px solid #cbdce4; justify-content:space-between }
+.lab-footer details { flex:1 1 65% }
+.lab-numbers { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+.lab-numbers span { text-align:center; padding:.45rem; background:#ecf4f7; font-weight:650; font-size:1.32rem; border-radius:.5rem }
+.lab-numbers .suspect { background:#ffe6be; color:#873d00 }
+.lab-group,.lab-measure { margin:1rem 0 }
+.lab-dots { display:flex; gap:1.4%; margin-top:.35rem }
+.lab-dots span { width:7%; aspect-ratio:1; border-radius:100%; border:2px solid #006a99 }
+.lab-dots .filled,.lab-measure i { background:#006a99 }
+.lab-measure strong { float:right }
+.lab-measure div { background:#edf4f7; margin-top:.35rem }
+.lab-measure i { display:block; height:1.25rem }
+body:has(#teach:checked) .page-wrap { max-width:1500px; padding:.45rem .85rem }
+body:has(#teach:checked) .ai-lab { max-width:1250px; font-size:1.18rem }
+body:has(#teach:checked) .ai-lab > h2 { margin-bottom:.6rem }
+body:has(#teach:checked) .lab-evidence { padding:1rem }
+body:has(#teach:checked) .lab-footer { margin:.55rem 0 }
+body:has(#teach:checked) .bslib-card .card-body { padding:.6rem }
+body:has(#teach:checked) #classroom_comparison { height:clamp(320px,55vh,680px) !important }
+body:has(#teach:checked) .js-plotly-plot { font-size:1.1rem }
+@media(max-width:840px) {
+  .lab-columns { grid-template-columns:1fr; gap:1rem }
+  .lab-evidence { padding:.9rem }
+  .cafe-path,.teaching-bar { gap:.3rem }
+  .ai-lab { font-size:1rem }
+}

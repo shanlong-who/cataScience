@@ -30,7 +30,7 @@
   const words = {
     en: {
       preparing: "Preparing your classroom", downloading: "Downloading app files", starting: "Starting the app", failed: "The app could not start",
-      intro: "The first visit downloads the app and its R packages. Keep this tab open. Later visits can reuse files saved by your browser.",
+      intro: "Open the classroom before training. Keep this tab open while R loads. Return visits can reuse cached files.",
       waiting: "Preparing the download", ready: "Files are ready. R is now loading the lessons.",
       slow: "Startup is taking longer than expected. You can keep waiting or use the local R app below.",
       files: (n, total, loadedMB, totalMB) => `${n} of ${total} files (${loadedMB} / ${totalMB} MB)`, retry: "Retry", guide: "User guide", help: "If the app does not start",
@@ -39,7 +39,7 @@
     },
     zh: {
       preparing: "正在准备课堂", downloading: "正在下载应用文件", starting: "正在启动应用", failed: "应用未能启动",
-      intro: "首次访问需要下载应用和 R 包，请保持页面打开。后续访问可复用浏览器已保存的文件。",
+      intro: "授课前请提前打开课堂。首次加载 R 时请保持页面打开，后续访问可复用缓存。",
       waiting: "正在准备下载", ready: "文件已准备好，R 正在加载课程内容。",
       slow: "启动时间较长。你可以继续等待，或使用下方的本地 R 版。",
       files: (n, total, loadedMB, totalMB) => `已准备 ${n} / ${total} 个文件（${loadedMB} / ${totalMB} MB）`, retry: "重试", guide: "使用指南", help: "无法启动时",
@@ -107,8 +107,9 @@
     try {
       // Read the complete response so subsequent webR requests can reuse the HTTP cache.
       // Refresh app.json in-place when its build hash changes; reuse cached copy otherwise.
-      const isAppBundle = file.path.endsWith("app.json");
-      const cacheMode = isAppBundle && (!currentAppHash || currentAppHash !== savedAppHash) ? "reload" : "default";
+      const isAppBundle = file.path.endsWith("app.json") || file.path.endsWith("/R.js");
+      const cacheMode = isAppBundle ? (currentAppHash === savedAppHash ? "default" : "reload")
+        : (currentAppHash && currentAppHash === savedAppHash ? "force-cache" : "default");
       const response = await fetch(new URL(file.path, base), {
         cache: cacheMode, signal: controller.signal
       });
