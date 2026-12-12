@@ -66,22 +66,26 @@ different port if it is already in use.
 
 ## Your first learning session
 
-1.  Open **Home** and read the data science workflow.
-2.  Open **Import** and click **Or use the example data** for Dataset 1.
-3.  Inspect the preview: rows, columns, data types and missing values.
-4.  Open **Cleaning → Missing data** and compare two choices before
-    applying a change. Select the variables you intend to change.
-5.  Open **Cleaning → Outliers** and discuss whether a flagged value is
-    an error or a valid observation.
-6.  Open **Visualize** and choose a chart that answers one clear
-    question.
-7.  Open **Quiz**, select the topics you covered, and click **Apply
-    topics and restart**.
+1.  Select **Start the guided café lesson**. Inspect both tables of 31
+    cats.
+2.  Locate three missing weights. Decide whether weight is needed to
+    calculate a neutering rate.
+3.  Verify Stanley and Trevor against the café register before trying
+    imputation.
+4.  Recode F and M in gender. Choose **Keep case** to leave other text
+    intact.
+5.  Preview the join on id and check for 31 matches. Apply the join.
+6.  Open **Compare charts**. Which groups have equal counts and
+    different rates?
+7.  Add a finding and a limitation to your report. Select the quiz
+    topics you covered.
 
-Use **Reset to original data** to return to the imported dataset when
-comparing cleaning choices. Changes applied to a dataset feed later
-activities in the same session. Reloading or restarting the app starts a
-new session; keep your original exercise files for the next session.
+**Teach a class** loads empty slots and shows shortcuts. Toggle
+**Teach** to return to the regular layout. **Reset café examples**
+resets only example tables. For any table, **Undo last edit** restores
+the previous step. **Restore original and clear all edits** clears the
+full correction history. If keys change, review and apply the join
+again.
 
 Follow [A guided data-quality
 workflow](https://shanlong-who.github.io/cataScience/articles/data-quality-workflow.md)
@@ -92,7 +96,7 @@ for a complete lab with questions and reproducible R examples.
 | Module | What you practise |
 |----|----|
 | Import | Load one or two Excel/CSV files, or use the example data; inspect the preview |
-| Cleaning → Missing data | Row removal, filling values, mean or median replacement, and kNN imputation |
+| Cleaning → Missing data | Row removal, filling values, mean or median replacement, and optional kNN imputation in local R |
 | Cleaning → Outliers | Inspect the IQR rule; compare removal and winsorizing |
 | Cleaning → Text | Select character variables and standardize letter case |
 | Cleaning → Merge | Choose matching keys and a left, right, inner or full join |
@@ -108,9 +112,11 @@ to them when a practical choice needs more context.
 ## Work with your own files
 
 The Import page accepts `.csv`, `.xlsx` and `.xls` files. For an Excel
-exercise, use a workbook with one sheet. Prepare a rectangular table
-with one header row, one variable per column and one observation per
-row.
+exercise, select the worksheet, review the preview and click **Use this
+table**. Choose whether a literal NA is text. Blank cells are missing.
+Parsing errors leave the current table in place. Prepare a rectangular
+table with one header row, one variable per column and one observation
+per row.
 
 Upload one file for most activities. Upload a second file when
 practising joins, and check the matching keys before merging. Avoid
@@ -144,9 +150,10 @@ finding and one limitation, then download the self-contained HTML page.
 
 ## Use the AI pages
 
-Start with **AI → Prompting levels**, then try one of the **Four AI
-tasks**. Give the assistant a clear task, relevant context, an expected
-output and criteria for checking it.
+Start with **AI → AI safety**. Vote on what to share, choose a prompt,
+check a suspicious weight, compare denominators and investigate a change
+in method. Each case has three choices, a follow-up question and an
+expandable lesson. The cases work without an account.
 
 Use **AI-assisted analysis** to review data and claims. The **When AI
 gets it wrong** case study shows why the current indicator methodology
@@ -161,13 +168,13 @@ assistant.
 | Do learners need R? | The online edition does not; the package edition needs R. A portable Windows edition is available separately from the maintainer |
 | Can I use it offline? | Yes, for the bundled lessons and data activities; external AI demonstrations need connectivity |
 | Why is the preview empty? | Load a file or click the example-data button on Import first |
-| How do I undo cleaning? | Click Reset to original data, then try another method |
+| How do I undo cleaning? | Choose Undo last edit or restore the entire table |
 | Why did the quiz start again? | Applying a new topic selection resets that session’s questions and score |
 
 ``` r
 
 packageVersion("cataScience")
-#> [1] '3.0.0.9000'
+#> [1] '3.0.0.9001'
 ```
 
 Report problems at the [cataScience issue

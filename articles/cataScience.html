@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cataScience</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,26 +121,27 @@ Choose a different port if it is already in use.</p>
 <h2 id="your-first-learning-session">Your first learning session<a class="anchor" aria-label="anchor" href="#your-first-learning-session"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>Open <strong>Home</strong> and read the data science workflow.</li>
-<li>Open <strong>Import</strong> and click <strong>Or use the example
-data</strong> for Dataset 1.</li>
-<li>Inspect the preview: rows, columns, data types and missing
-values.</li>
-<li>Open <strong>Cleaning → Missing data</strong> and compare two
-choices before applying a change. Select the variables you intend to
-change.</li>
-<li>Open <strong>Cleaning → Outliers</strong> and discuss whether a
-flagged value is an error or a valid observation.</li>
-<li>Open <strong>Visualize</strong> and choose a chart that answers one
-clear question.</li>
-<li>Open <strong>Quiz</strong>, select the topics you covered, and click
-<strong>Apply topics and restart</strong>.</li>
+<li>Select <strong>Start the guided café lesson</strong>. Inspect both
+tables of 31 cats.</li>
+<li>Locate three missing weights. Decide whether weight is needed to
+calculate a neutering rate.</li>
+<li>Verify Stanley and Trevor against the café register before trying
+imputation.</li>
+<li>Recode F and M in gender. Choose <strong>Keep case</strong> to leave
+other text intact.</li>
+<li>Preview the join on id and check for 31 matches. Apply the
+join.</li>
+<li>Open <strong>Compare charts</strong>. Which groups have equal counts
+and different rates?</li>
+<li>Add a finding and a limitation to your report. Select the quiz
+topics you covered.</li>
 </ol>
-<p>Use <strong>Reset to original data</strong> to return to the imported
-dataset when comparing cleaning choices. Changes applied to a dataset
-feed later activities in the same session. Reloading or restarting the
-app starts a new session; keep your original exercise files for the next
-session.</p>
+<p><strong>Teach a class</strong> loads empty slots and shows shortcuts.
+Toggle <strong>Teach</strong> to return to the regular layout.
+<strong>Reset café examples</strong> resets only example tables. For any
+table, <strong>Undo last edit</strong> restores the previous step.
+<strong>Restore original and clear all edits</strong> clears the full
+correction history. If keys change, review and apply the join again.</p>
 <p>Follow <a href="data-quality-workflow.html">A guided data-quality
 workflow</a> for a complete lab with questions and reproducible R
 examples.</p>
@@ -165,8 +166,8 @@ the preview</td>
 </tr>
 <tr class="even">
 <td>Cleaning → Missing data</td>
-<td>Row removal, filling values, mean or median replacement, and kNN
-imputation</td>
+<td>Row removal, filling values, mean or median replacement, and
+optional kNN imputation in local R</td>
 </tr>
 <tr class="odd">
 <td>Cleaning → Outliers</td>
@@ -210,9 +211,11 @@ to them when a practical choice needs more context.</p>
 <h2 id="work-with-your-own-files">Work with your own files<a class="anchor" aria-label="anchor" href="#work-with-your-own-files"></a>
 </h2>
 <p>The Import page accepts <code>.csv</code>, <code>.xlsx</code> and
-<code>.xls</code> files. For an Excel exercise, use a workbook with one
-sheet. Prepare a rectangular table with one header row, one variable per
-column and one observation per row.</p>
+<code>.xls</code> files. For an Excel exercise, select the worksheet,
+review the preview and click <strong>Use this table</strong>. Choose
+whether a literal NA is text. Blank cells are missing. Parsing errors
+leave the current table in place. Prepare a rectangular table with one
+header row, one variable per column and one observation per row.</p>
 <p>Upload one file for most activities. Upload a second file when
 practising joins, and check the matching keys before merging. Avoid
 notes, merged cells and embedded totals within the data table.</p>
@@ -241,9 +244,11 @@ then download the self-contained HTML page.</p>
 <div class="section level2">
 <h2 id="use-the-ai-pages">Use the AI pages<a class="anchor" aria-label="anchor" href="#use-the-ai-pages"></a>
 </h2>
-<p>Start with <strong>AI → Prompting levels</strong>, then try one of
-the <strong>Four AI tasks</strong>. Give the assistant a clear task,
-relevant context, an expected output and criteria for checking it.</p>
+<p>Start with <strong>AI → AI safety</strong>. Vote on what to share,
+choose a prompt, check a suspicious weight, compare denominators and
+investigate a change in method. Each case has three choices, a follow-up
+question and an expandable lesson. The cases work without an
+account.</p>
 <p>Use <strong>AI-assisted analysis</strong> to review data and claims.
 The <strong>When AI gets it wrong</strong> case study shows why the
 current indicator methodology must be checked against its source. The
@@ -279,7 +284,7 @@ demonstrations need connectivity</td>
 </tr>
 <tr class="even">
 <td>How do I undo cleaning?</td>
-<td>Click Reset to original data, then try another method</td>
+<td>Choose Undo last edit or restore the entire table</td>
 </tr>
 <tr class="odd">
 <td>Why did the quiz start again?</td>
@@ -290,7 +295,7 @@ score</td>
 </table>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"cataScience"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] '3.0.0.9000'</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] '3.0.0.9001'</span></span></code></pre></div>
 <p>Report problems at the <a href="https://github.com/shanlong-who/cataScience/issues" class="external-link">cataScience
 issue tracker</a>. Include the package version, the page you used and
 the R console error.</p>

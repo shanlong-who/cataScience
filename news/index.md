@@ -2,11 +2,25 @@
 
 ## cataScience (development version)
 
+- Follow seven guided café steps, switch to teaching mode or work with
+  your own data. Try five interactive AI cases with feedback and
+  discussion prompts.
+
+- Preview worksheets and CSV files, retain the last table on parsing
+  errors, undo one edit and review joins after key changes. Blank keys
+  are treated as missing.
+
+- Fix report metadata and chart ordering in copied code. Keep simulated
+  variation fixed until resampling. Provide Simplified Chinese fonts for
+  WebR graphics.
+
 - Start with the cat café example in one click. The classroom fills
   empty dataset slots and preserves tables you already loaded.
+
 - Inspect column profiles, IQR screening flags and join audits. Copy R
   code from the cleaning and merge pages, and use chart code examples to
   practise in R.
+
 - Open the AI lessons from the home page and switch between lesson
   material and practice inside the cleaning pages.
 
