@@ -19,6 +19,9 @@ library(readxl)
 library(naniar)
 library(cowplot)
 
+# Keep Shiny validation local to the app even if jsonlite was attached last.
+validate <- shiny::validate
+
 # Heavy packages used at a single call site are accessed with `::` so they are
 # loaded lazily instead of at startup:
 #   VIM::kNN() (optional), mice::md.pattern(), broom::tidy()

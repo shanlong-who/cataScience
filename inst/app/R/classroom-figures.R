@@ -64,7 +64,7 @@ write_classroom_report <- function(file, chart, finding, limitation, dataset, la
     tags$head(tags$meta(charset = "UTF-8"), tags$title(title),
       tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
       tags$style("body{max-width:56rem;margin:auto;padding:2rem;font:1rem/1.5 system-ui,sans-serif;color:#193448}img{max-width:100%;height:auto}p{white-space:pre-wrap}h2{font-size:1.15rem}@media print{body{padding:0}img{max-height:45vh;object-fit:contain}}")),
-    tags$body(tags$main(tags$h1(title), tags$p(label("Analysis dataset"), " · ", label(dataset)),
+    tags$body(tags$main(tags$h1(title), tags$p(paste(label("Analysis dataset"), "·", label(dataset))),
       tags$img(src = base64enc::dataURI(file = png, mime = "image/png"), alt = label("Selected chart")),
       tags$h2(label("One finding")), tags$p(finding),
       tags$h2(label("One limitation")), tags$p(limitation))))

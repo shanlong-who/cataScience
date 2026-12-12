@@ -41,7 +41,9 @@ test_that("blank keys do not match and numeric replacements retain fractions", {
 test_that("a changed join key prevents stale analysis and undo restores the key", {
   local_app_dir()
   env <- new.env(parent = globalenv())
+  env$validate <- function(...) stop("Unexpected validation function")
   source("app.R", local = env, encoding = "UTF-8")
+  expect_identical(env$validate, shiny::validate)
   shiny::testServer(env$server, {
     session$setInputs(hero_quickstart = 1, `main-nav` = "Import", teach = FALSE)
     expect_match(output$cafe_guide$html, "1 / 7")
@@ -76,6 +78,7 @@ test_that("a changed join key prevents stale analysis and undo restores the key"
     expect_match(html, "<head>", fixed = TRUE)
     expect_match(html, "charset=\"UTF-8\"", fixed = TRUE)
     expect_match(html, "@media print", fixed = TRUE)
+    expect_match(html, "Analysis dataset · Merged", fixed = TRUE)
     session$setInputs(reset_demo = 1)
     expect_null(applied.join())
     expect_equal(nrow(df1()), 31)
