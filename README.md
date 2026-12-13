@@ -1,64 +1,78 @@
 # cataScience <a href="https://shanlong-who.github.io/cataScience/"><img src="man/figures/logo.png" align="right" height="140" alt="cataScience hex logo featuring the maintainer's two cats" /></a>
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/cataScience)](https://cran.r-project.org/package=cataScience)
+[![CRAN status](https://img.shields.io/cran/v/cataScience?color=087F83&label=CRAN)](https://cran.r-project.org/package=cataScience)
 [![Lifecycle: mature](https://img.shields.io/badge/lifecycle-mature-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/cataScience)](https://cran.r-project.org/package=cataScience)
+[![Total CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/cataScience)](https://cran.r-project.org/package=cataScience)
 [![R-CMD-check](https://github.com/shanlong-who/cataScience/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/shanlong-who/cataScience/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-**A Journey of Data Science** — an interactive training app for people who
-are new to data: import → clean → visualize → understand, with AI as your
-assistant and you as the judge.
+Learn data science in a cat café. Check measurements, join two tables and explain what a chart can and cannot tell you.
 
-Developed for WHO data trainings (Global Health Learning Center and
-country-office sessions), but the content is general: anyone learning data
-science or starting to use AI assistants at work can use it for self-study.
+**[Open in English](https://shanlong-who.github.io/cata/?lang=en)** · **[简体中文](https://shanlong-who.github.io/cata/?lang=zh)** · [Getting started](https://shanlong-who.github.io/cataScience/articles/cataScience.html) · [Data quality guide](https://shanlong-who.github.io/cataScience/articles/data-quality-workflow.html)
 
-Documentation: <https://shanlong-who.github.io/cataScience/>
+The online classroom runs R in your browser. Allow time for Shinylive to download R and the packages on your first visit.
 
-[Open the cat café classroom](https://shanlong-who.github.io/cata/)
+![The classroom home page introduces two cat workbooks and offers a guided lesson, personal data and teaching mode.](man/figures/readme-cafe-start.png)
 
-The online app runs R in your browser with Shinylive. No R installation is
-needed; allow time for the runtime and packages to download on the first
-visit. kNN imputation requires the local R app and the optional VIM package.
+## Can two groups have the same count and different percentages?
 
-## Guides
+Choose **Start the guided café lesson** in the browser or the GitHub build. One workbook records measurements and the other describes each cat’s personality.
 
-| Guide | What you will learn |
-|---|---|
-| [Getting started](https://shanlong-who.github.io/cataScience/articles/cataScience.html) | Launch the app, follow the module map and use the example data |
-| [Data-quality workflow](https://shanlong-who.github.io/cataScience/articles/data-quality-workflow.html) | Compare cleaning choices, inspect text and joins, and explain a chart |
+1. **Check the records.** Inspect missing values and outliers. Compare Stanley’s weight and Trevor’s length with the café register before deciding what to correct. Flagging a value leaves it unchanged.
+2. **Match the cats.** In **Cleaning → Merge**, choose `id` for both keys and preview the left join. Expect 31 rows on each side, 31 matched left rows and zero unmatched rows on either side. Check the key counts before applying the merge.
+3. **Compare the charts.** In **Visualize**, choose **Merged → Compare charts** and look at counts alongside within-group percentages. Use cats with known neuter status as the denominator in each group.
+4. **Write a report.** Add one finding and one limitation, then export the one-page HTML report.
 
-Use the online classroom or launch it from R.
+![The merged table has 31 matches. The Playful and Aggressive groups have equal blue counts but unequal within-group percentages.](man/figures/readme-cafe-cmp.png)
 
-## Installation
+**One finding** — Four of the 11 Playful cats were neutered (36%). Four of the seven Aggressive cats were neutered (57%). Both groups have four neutered cats.
 
-```r
-install.packages("cataScience")
-```
+**One limitation** — These cats come from one classroom dataset. The chart cannot establish whether personality affects neutering.
 
-or
+<details>
+<summary>See the join audit and an exported report</summary>
+
+![The join preview shows 31 matched left rows, 31 output rows and no unmatched IDs on either side.](man/figures/readme-cafe-audit.png)
+
+![One-page HTML report with the count and percentage charts, a finding and a limitation.](man/figures/readme-cafe-report.png)
+
+</details>
+
+## Choose a classroom
+
+| Route | What to try |
+| --- | --- |
+| Browser or GitHub 3.0.0.9001 | Follow seven guided steps, select **Use my data**, or choose **Teach a class**. In five interactive AI cases, vote before revealing fixed feedback. No model account is required. |
+| [CRAN 3.0.0](https://cran.r-project.org/package=cataScience) | Load the examples through **Import**, check individual cells, compare charts, export a report and try four practical AI tasks. |
+| Teaching a join | **Cleaning → Merge → Methodology** uses two separate two-row tables to explain four joins. Return to **Practise** for the 31 cats. |
+
+The classroom was developed for WHO data trainings and can also be used for self-study. Live demonstrations with an external AI assistant require internet access. See the [version history](https://github.com/shanlong-who/cataScience/blob/main/NEWS.md).
+
+## Run locally
+
+Choose one installation route. To reproduce the guided lesson and screenshots, use the reviewed GitHub revision.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("shanlong-who/cataScience")
+remotes::install_github(
+  "shanlong-who/cataScience@56372ab055ea28d4c387fd6d9df6817cd264a40a",
+  upgrade = "never"
+)
 ```
 
-## Usage
+For the CRAN classroom, use `install.packages("cataScience")`. After either installation, start a fresh R session.
 
 ```r
 library(cataScience)
 run_cata()
 ```
 
-The classroom opens in English or Simplified Chinese. Use `run_cata(language = "zh")` to start in Chinese, or switch languages in the navigation bar.
-
-Load the two original cat workbooks in Import. Compare four joins on separate two-row tables in **Cleaning → Merge → Methodology**.
+Use `run_cata(language = "zh")` to start in Simplified Chinese or switch in the navigation bar. Stop the local app with RStudio’s Stop button. For kNN imputation, install the optional `VIM` package and use local R. The `mice` lesson covers predictive mean matching, diagnostics and pooling.
 
 ## Reusable functions
 
-The package can also be used without launching Shiny:
+Check the same join in R without starting Shiny.
 
 ```r
 library(cataScience)
@@ -76,30 +90,6 @@ Other helpers include `cata_read()`, `cata_flag_outliers()`,
 `theme_cata()` and `cata_export()`. Use `?function_name` for arguments and
 worked examples. Flagging a value does not delete or replace it.
 
-## Dependencies
-
-- **mice** remains required: the complete-data cat Easter egg is preserved,
-  and the optional cat lesson demonstrates predictive mean matching, completed
-  datasets, chain diagnostics and pooled model estimates.
-- **VIM** is optional and used only for its existing kNN imputation. Install
-  it with `install.packages("VIM")` to enable that choice. Missingness
-  patterns use `mice::md.pattern()`.
-- **rio** is removed. Excel uses readxl; CSV uses readr.
-- **naniar** supports missingness demonstrations in the local R app.
-- **DSIR** is optional. Install it to choose `style = "dsi"` in `cata_plot()`. The app also has a built-in theme.
-
-The app opens in your browser. Everything runs locally — no internet
-connection is needed after installation.
-
-Start with **Import → Or use the example data**, then follow **Cleaning →
-Missing data**, **Cleaning → Outliers**, **Visualize** and **Quiz**.
-Choose **Start the guided café lesson** for seven steps, **Use my data** to preview your own file, or **Teach a class** to open the presentation controls. **Undo last edit** reverses one change. **Restore original and clear all edits** resets the entire table and its correction history.
-
-Five interactive AI cases use fixed responses. Vote before revealing feedback, compare two groups with four neutered cats each and discuss why two UHC estimates differ. No model account is required.
-
-Use RStudio's Stop button or Escape in the console to stop the app.
-Live demonstrations with an external AI assistant need internet access.
-
 ## What is inside
 
 | Module | Content |
@@ -111,14 +101,8 @@ Live demonstrations with an external AI assistant need internet access.
 | AI | Prompting levels, four practical AI tasks, AI-assisted analysis, a methods case study and AI safety |
 | Quiz | 27 questions with per-session topic filters |
 
-## Development
+## Development and support
 
-Reusable functions live under `R/`; Shiny modules and teaching materials
-live under `inst/app/`. From this source checkout, use
-`pkgload::load_all()` and then `run_cata()` to try changes. Run
-`devtools::test()` and `devtools::check()` before a release. The existing
-installed package is unchanged until you install the new version.
+Reusable functions live in `R/`. The app and lessons live in `inst/app/`. From a source checkout, use `pkgload::load_all()` and `run_cata()`. Run `devtools::test()` and `devtools::check()` before a release.
 
-## Contact
-
-Shanlong Ding — dings@who.int
+Use `citation("cataScience")` to cite the package. [Report an issue](https://github.com/shanlong-who/cataScience/issues) or contact Shanlong Ding at dings@who.int.
