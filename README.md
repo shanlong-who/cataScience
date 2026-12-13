@@ -61,7 +61,13 @@ remotes::install_github(
 )
 ```
 
-For the CRAN classroom, use `install.packages("cataScience")`. After either installation, start a fresh R session.
+For the CRAN classroom, use this command instead.
+
+```r
+install.packages("cataScience")
+```
+
+After either installation, start a fresh R session.
 
 ```r
 library(cataScience)
