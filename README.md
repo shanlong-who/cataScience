@@ -43,28 +43,25 @@ Choose **Start the guided café lesson** in the browser or the GitHub build. One
 
 | Route | What to try |
 | --- | --- |
-| Browser or GitHub 3.0.0.9001 | Follow seven guided steps, select **Use my data**, or choose **Teach a class**. In five interactive AI cases, vote before revealing fixed feedback. No model account is required. |
-| [CRAN 3.0.0](https://cran.r-project.org/package=cataScience) | Load the examples through **Import**, check individual cells, compare charts, export a report and try four practical AI tasks. |
+| [CRAN (recommended)](https://cran.r-project.org/package=cataScience) | Use the stable release to load examples through **Import**, check individual cells, compare charts and export a report. |
+| Browser or GitHub main | Follow seven guided steps, select **Use my data**, or choose **Teach a class**. In five interactive AI cases, vote before revealing fixed feedback. No model account is required. |
 | Teaching a join | **Cleaning → Merge → Methodology** uses two separate two-row tables to explain four joins. Return to **Practise** for the 31 cats. |
 
 The classroom was developed for WHO data trainings and can also be used for self-study. Live demonstrations with an external AI assistant require internet access. See the [version history](https://github.com/shanlong-who/cataScience/blob/main/NEWS.md).
 
 ## Run locally
 
-Choose one installation route. To reproduce the guided lesson and screenshots, use the reviewed GitHub revision.
-
-```r
-# install.packages("remotes")
-remotes::install_github(
-  "shanlong-who/cataScience@56372ab055ea28d4c387fd6d9df6817cd264a40a",
-  upgrade = "never"
-)
-```
-
-For the CRAN classroom, use this command instead.
+Choose one option. For most users, we recommend the stable release from **CRAN**.
 
 ```r
 install.packages("cataScience")
+```
+
+For the latest development version, including the guided lesson shown above, install from **GitHub** instead.
+
+```r
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/cataScience@main", upgrade = "never")
 ```
 
 After either installation, start a fresh R session.

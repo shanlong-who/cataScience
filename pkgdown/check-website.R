@@ -81,12 +81,21 @@ for (locale in c("", "zh")) {
   lang <- if (locale == "zh") "zh" else "en"
   other.home <- if (locale == "zh") "../index.html" else "zh/index.html"
   other.guide <- if (locale == "zh") "../technical.html" else "zh/technical.html"
+  installation <- if (locale == "zh") "technical.html#安装" else "technical.html#run-locally"
+  article <- read_html(file.path(site.dir, locale, "articles/cataScience.html"), encoding = "UTF-8")
+  for (page in list(guide, article)) {
+    blocks <- trimws(xml_text(xml_find_all(page, "//pre")))
+    cran <- which(blocks == 'install.packages("cataScience")')
+    github <- grep('remotes::install_github("shanlong-who/cataScience@main"', blocks, fixed = TRUE)
+    stopifnot(length(cran) == 1L, length(github) == 1L, cran < github,
+      grepl('requireNamespace("remotes"', blocks[github], fixed = TRUE))
+  }
   stopifnot(xml_attr(xml_find_first(home, "//a[@class='enter']"), "href") ==
     paste0("https://shanlong-who.github.io/cata/?lang=", lang),
     xml_attr(xml_find_first(home, "//nav//a[@hreflang]"), "href") == other.home,
     xml_attr(xml_find_first(guide, "//nav//a[@hreflang]"), "href") == other.guide,
     grepl("5.6 kg", xml_text(xml_find_first(home, "//details")), fixed = TRUE),
-    any(grepl('install.packages("cataScience")', xml_text(xml_find_all(guide, "//pre")), fixed = TRUE)),
+    installation %in% URLdecode(xml_attr(xml_find_all(home, "//a[@href]"), "href")),
     length(xml_find_all(home, "//a[@download]")) == 2L)
 }
 for (book in c("cat-dirty-data.xlsx", "cat-dirty-data2.xlsx")) {
