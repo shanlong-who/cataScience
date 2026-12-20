@@ -20,19 +20,19 @@ vignettes show how to reproduce a few of the ideas outside the app.
 
 ## Install and launch
 
-Install the released package from CRAN:
+Choose one option. We recommend the stable release from **CRAN**.
 
 ``` r
 
 install.packages("cataScience")
 ```
 
-Or install the development version:
+Alternatively, install the latest development version from **GitHub**.
 
 ``` r
 
-install.packages("remotes")
-remotes::install_github("shanlong-who/cataScience")
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/cataScience@main", upgrade = "never")
 ```
 
 Run this in the RStudio console:

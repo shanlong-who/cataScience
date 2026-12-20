@@ -30,24 +30,24 @@ R。首次访问需要下载运行环境和所需 R
 
 ## 安装
 
-从 CRAN 安装正式版：
+以下两种方式任选一种。推荐从 **CRAN** 安装稳定版。
 
 ``` r
 
 install.packages("cataScience")
 ```
 
-如需 GitHub 上的当前版本：
+如需体验七步引导课程和教学模式，可选择 **GitHub** 上的最新开发版。
 
 ``` r
 
-# install.packages("remotes")
-remotes::install_github("shanlong-who/cataScience")
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/cataScience@main", upgrade = "never")
 ```
 
 ## 启动应用
 
-在 RStudio 控制台中运行课堂：
+安装后重启 R 会话，在 RStudio 控制台中运行以下命令。
 
 ``` r
 

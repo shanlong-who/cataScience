@@ -124,12 +124,12 @@ See the join audit and an exported report
 </tr></thead>
 <tbody>
 <tr>
-<td>Browser or GitHub 3.0.0.9001</td>
-<td>Follow seven guided steps, select <strong>Use my data</strong>, or choose <strong>Teach a class</strong>. In five interactive AI cases, vote before revealing fixed feedback. No model account is required.</td>
+<td><a href="https://cran.r-project.org/package=cataScience" class="external-link">CRAN (recommended)</a></td>
+<td>Use the stable release to load examples through <strong>Import</strong>, check individual cells, compare charts and export a report.</td>
 </tr>
 <tr>
-<td><a href="https://cran.r-project.org/package=cataScience" class="external-link">CRAN 3.0.0</a></td>
-<td>Load the examples through <strong>Import</strong>, check individual cells, compare charts, export a report and try four practical AI tasks.</td>
+<td>Browser or GitHub main</td>
+<td>Follow seven guided steps, select <strong>Use my data</strong>, or choose <strong>Teach a class</strong>. In five interactive AI cases, vote before revealing fixed feedback. No model account is required.</td>
 </tr>
 <tr>
 <td>Teaching a join</td>
@@ -143,16 +143,13 @@ See the join audit and an exported report
 <div class="section level2">
 <h2 id="run-locally">Run locally<a class="anchor" aria-label="anchor" href="#run-locally"></a>
 </h2>
-<p>Choose one installation route. To reproduce the guided lesson and screenshots, use the reviewed GitHub revision.</p>
+<p>Choose one option. For most users, we recommend the stable release from <strong>CRAN</strong>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
-<span>  <span class="st">"shanlong-who/cataScience@56372ab055ea28d4c387fd6d9df6817cd264a40a"</span>,</span>
-<span>  upgrade <span class="op">=</span> <span class="st">"never"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>For the CRAN classroom, use this command instead.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"cataScience"</span><span class="op">)</span></span></code></pre></div>
+<p>For the latest development version, including the guided lesson shown above, install from <strong>GitHub</strong> instead.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"shanlong-who/cataScience@main"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
 <p>After either installation, start a fresh R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/shanlong-who/cataScience" class="external-link">cataScience</a></span><span class="op">)</span></span>

@@ -27,19 +27,19 @@ R 包，请保持页面打开并查看进度。进入课堂后，点击顶部的
 
 ## 安装与启动
 
-从 CRAN 安装正式版：
+以下两种方式任选一种。推荐从 **CRAN** 安装稳定版。
 
 ``` r
 
 install.packages("cataScience")
 ```
 
-或安装 GitHub 当前版本：
+也可以从 **GitHub** 安装最新开发版。
 
 ``` r
 
-install.packages("remotes")
-remotes::install_github("shanlong-who/cataScience")
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/cataScience@main", upgrade = "never")
 ```
 
 在 RStudio 控制台中启动课堂：
