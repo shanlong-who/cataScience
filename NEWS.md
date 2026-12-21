@@ -1,4 +1,4 @@
-# cataScience (development version)
+# cataScience 3.1.0
 
 - Follow seven guided café steps, switch to teaching mode or work with your own data. Try five interactive AI cases with feedback and discussion prompts.
 - Preview worksheets and CSV files, retain the last table on parsing errors, undo one edit and review joins after key changes. Blank keys are treated as missing.
