@@ -148,7 +148,7 @@ file.exists(example.file)
 ``` r
 
 packageVersion("cataScience")
-#> [1] '3.0.0.9001'
+#> [1] '3.1.0'
 ```
 
 如遇问题，请在 [cataScience issue

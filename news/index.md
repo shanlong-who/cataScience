@@ -1,6 +1,8 @@
 # Changelog
 
-## cataScience (development version)
+## cataScience 3.1.0
+
+CRAN release: 2026-12-20
 
 - Follow seven guided café steps, switch to teaching mode or work with
   your own data. Try five interactive AI cases with feedback and
